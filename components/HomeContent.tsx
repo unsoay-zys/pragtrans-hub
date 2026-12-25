@@ -27,73 +27,66 @@ export function HomeContent({
 
   return (
     <div>
-      {/* ── 首屏 Hero：强对比深色建筑封面 ─────────────────────────────── */}
-      <section className="relative -mx-4 -mt-8 flex min-h-[460px] items-center overflow-hidden bg-charcoal sm:min-h-[520px]">
+      {/* ── 首屏 Hero：全宽通栏 + 压缩高度 + 深灰青半透明遮罩 ───────────── */}
+      <section className="relative -mt-8 flex min-h-[270px] w-screen items-center overflow-hidden bg-slate-950/45 left-1/2 -translate-x-1/2">
         {/* 背景图 object-cover */}
         <img
           src="/hero-bg.jpg"
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {/* 深灰青色半透明渐变遮罩：保证象牙白文字高对比度 */}
+        {/* 调浅的深灰青遮罩：微弱左右渐变，让建筑光影透出 */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(105deg, rgba(11,18,22,0.92) 0%, rgba(15,27,32,0.80) 45%, rgba(12,22,26,0.62) 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(to top, rgba(15,18,21,0.72) 0%, rgba(15,18,21,0) 40%)",
+              "linear-gradient(90deg, rgba(2,6,23,0.48) 0%, rgba(15,27,32,0.22) 55%, rgba(2,6,23,0.12) 100%)",
           }}
         />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-10 px-6 py-16 lg:flex-row lg:items-center">
-          {/* 左侧极简留白：几何无衬线粗体 Prag + 斜体衬线 Trans + 右上微缩上标 HUB */}
+        <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-8 px-6 py-10 lg:flex-row lg:items-center">
+          {/* 左侧主标：几何无衬线粗体 Prag + Instrument Serif 斜体 Trans（仅此一词）+ 紧贴右上角 HUB */}
           <div className="flex items-start">
             <h1 className="flex items-start leading-none text-ivory">
-              <span className="font-sans text-[clamp(4rem,10vw,7.5rem)] font-extrabold tracking-[-0.055em]">
+              <span className="font-sans text-5xl font-extrabold tracking-[-0.05em] sm:text-6xl">
                 Prag
               </span>
-              <span className="font-serif text-[clamp(4rem,10vw,7.5rem)] font-normal italic tracking-[-0.02em]">
+              <span className="relative font-serif text-5xl font-normal italic tracking-[-0.02em] sm:text-6xl">
                 Trans
+                <sup className="absolute -right-7 top-0.5 font-mono text-[9px] font-medium tracking-[0.18em] text-ivory/75">
+                  HUB
+                </sup>
               </span>
-              <sup className="ml-2 mt-3 font-mono text-[10px] font-medium tracking-[0.28em] text-ivory/65">
-                HUB
-              </sup>
             </h1>
           </div>
 
           {/* 右侧半透明深色毛玻璃 3 格精密状态栏（1px 细白半透明边框） */}
-          <div className="grid w-full grid-cols-3 divide-x divide-white/15 border border-white/20 bg-charcoal/45 backdrop-blur-md lg:w-[460px]">
-            <div className="px-4 py-5">
+          <div className="grid w-full grid-cols-3 divide-x divide-white/15 border border-white/20 bg-slate-950/45 backdrop-blur-md lg:w-[440px]">
+            <div className="px-4 py-4">
               <div className="font-mono text-2xl font-medium text-ivory">25</div>
-              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/55">
+              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/60">
                 CORE JOURNALS
               </div>
-              <div className="mt-0.5 text-[10px] text-ivory/45">核心期刊</div>
+              <div className="mt-0.5 text-[10px] text-ivory/50">核心期刊</div>
             </div>
-            <div className="px-4 py-5">
+            <div className="px-4 py-4">
               <div className="flex items-center gap-1.5 font-mono text-sm text-ivory">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                 <span>{syncDate}</span>
               </div>
-              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/55">
+              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/60">
                 LATEST SYNC
               </div>
-              <div className="mt-0.5 text-[10px] text-ivory/45">每日同步</div>
+              <div className="mt-0.5 text-[10px] text-ivory/50">每日同步</div>
             </div>
-            <div className="px-4 py-5">
+            <div className="px-4 py-4">
               <div className="font-mono text-[11px] font-medium leading-tight tracking-wider text-ivory">
                 OPENALEX CLOUD
               </div>
-              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/55">
+              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/60">
                 LIVE API
               </div>
-              <div className="mt-0.5 text-[10px] text-ivory/45">
+              <div className="mt-0.5 text-[10px] text-ivory/50">
                 全自动云端对接
               </div>
             </div>
@@ -101,11 +94,11 @@ export function HomeContent({
         </div>
       </section>
 
-      {/* ── 本周精读 · 推荐：单行白底圆角细条，微微上跨 Hero 底边 ────────── */}
-      <section className="relative z-10 mx-auto -mt-6 max-w-7xl px-4">
-        <div className="my-8 flex flex-wrap items-center justify-between gap-3 rounded-md border border-hairline bg-white px-6 py-4">
+      {/* ── 本周精读 · 推荐：单行白底圆角细条，负上边距压在 Hero 底边 ─────── */}
+      <section className="relative z-10 mx-auto -mt-7 max-w-7xl px-4">
+        <div className="my-8 flex flex-wrap items-center justify-between gap-3 rounded-md border border-hairline bg-white px-6 py-4 shadow-sm">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="shrink-0 font-mono text-[10px] font-medium tracking-[0.16em] text-ink">
+            <span className="shrink-0 text-[11px] font-semibold tracking-[0.12em] text-ink">
               {lang === "en" ? "FEATURED THIS WEEK" : "本周精读 · FEATURED"}
             </span>
             <span className="h-3 w-px bg-hairline" aria-hidden />
@@ -114,11 +107,11 @@ export function HomeContent({
                 href={featured[0].url ?? `https://doi.org/${featured[0].doi}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="truncate font-serif text-[16px] italic text-ink/85 transition-colors hover:text-ink"
+                className="truncate font-sans text-[15px] font-medium text-ink/85 transition-colors hover:text-ink"
               >
                 {featured[0].title}
                 {featured.length > 1 && (
-                  <span className="ml-2 font-mono text-[10px] not-italic text-muted">
+                  <span className="ml-2 font-mono text-[10px] font-normal text-muted">
                     +{featured.length - 1}
                   </span>
                 )}
@@ -146,7 +139,7 @@ export function HomeContent({
               </h2>
               <Link
                 href="/pragmatics"
-                className="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.12em] text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-1 text-xs font-medium tracking-wide text-muted transition-colors hover:text-ink"
               >
                 {viewAll}
                 <ArrowRight className="h-3 w-3" aria-hidden />
@@ -170,7 +163,7 @@ export function HomeContent({
               </h2>
               <Link
                 href="/translation"
-                className="inline-flex items-center gap-1 font-mono text-[10px] tracking-[0.12em] text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-1 text-xs font-medium tracking-wide text-muted transition-colors hover:text-ink"
               >
                 {viewAll}
                 <ArrowRight className="h-3 w-3" aria-hidden />

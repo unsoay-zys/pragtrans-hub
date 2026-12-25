@@ -33,15 +33,15 @@ export function ArticleCard({ article }: { article: Article }) {
         {journal?.name && <span className="journal-name">{journal.name}</span>}
         {journal?.tier && <TierBadge tier={journal.tier} />}
         {article.is_featured && (
-          <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#9C3D34]">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium tracking-wide text-[#9C3D34]">
             <Star className="h-3 w-3 fill-[#9C3D34] text-[#9C3D34]" aria-hidden />
             {t("card.featured")}
           </span>
         )}
       </div>
 
-      {/* 学术标题：Instrument Serif 点缀 */}
-      <h3 className="mb-2 font-serif text-[21px] leading-snug text-ink">
+      {/* 学术标题：标准学术无衬线字体，高可读性 */}
+      <h3 className="mb-2 font-sans text-[17px] font-semibold leading-snug text-[#111315]">
         {article.url ? (
           <a
             href={article.url}
@@ -78,7 +78,7 @@ export function ArticleCard({ article }: { article: Article }) {
           </p>
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] tracking-wide text-muted transition-colors hover:text-ink"
+            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink"
           >
             {expanded ? (
               <>
@@ -100,7 +100,7 @@ export function ArticleCard({ article }: { article: Article }) {
       )}
 
       {/* 操作区：克制的纯文字链接 DOI ↗ · BibTeX */}
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide">
+      <div className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide">
         {article.doi && (
           <a
             href={`https://doi.org/${article.doi}`}

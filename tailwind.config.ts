@@ -11,7 +11,16 @@ const config: Config = {
     extend: {
       fontFamily: {
         // Inter：正文 / UI；Instrument Serif：学术标题与主标斜体点缀；JetBrains Mono：数字 / 日期 / 徽章
-        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: [
+          "Inter",
+          "PingFang SC",
+          "Microsoft YaHei",
+          "Hiragino Sans GB",
+          "Noto Sans CJK SC",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
         serif: ["'Instrument Serif'", "Georgia", "serif"],
         mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "monospace"],
       },

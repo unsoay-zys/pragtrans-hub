@@ -27,7 +27,7 @@ export function Footer() {
               />
             </div>
             <div className="mt-8">
-              <div className="font-serif text-2xl italic text-ivory">
+              <div className="font-sans text-2xl font-semibold text-ivory">
                 {en ? "Book Reviews" : "书评广场"}
               </div>
               <div className="mt-1 font-mono text-[10px] tracking-[0.18em] text-ivory/50">
@@ -50,7 +50,7 @@ export function Footer() {
               />
             </div>
             <div className="mt-8">
-              <div className="font-serif text-2xl italic text-ivory">
+              <div className="font-sans text-2xl font-semibold text-ivory">
                 {en ? "25 Journals" : "25 本期刊目录"}
               </div>
               <div className="mt-1 font-mono text-[10px] tracking-[0.18em] text-ivory/50">
@@ -63,7 +63,7 @@ export function Footer() {
 
       {/* 极简版权与技术栈小字 */}
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-6 font-mono text-[10px] tracking-wider text-ivory/45 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-6 text-[11px] tracking-wide text-ivory/45 sm:flex-row sm:items-center">
           <span>© 2026 PragTrans Hub · {t("footer.madeFor")}</span>
           <span>NEXT.JS · SUPABASE · {t("footer.dataSource")}</span>
         </div>

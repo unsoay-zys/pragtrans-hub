@@ -19,7 +19,7 @@ export function LanguageSwitcher() {
           key={o.value}
           onClick={() => setLang(o.value)}
           aria-pressed={lang === o.value}
-          className={`rounded-sm px-2 py-1 font-mono text-[10px] font-medium tracking-wide transition-colors ${
+          className={`rounded-sm px-2 py-1 text-xs font-medium tracking-wide transition-colors ${
             lang === o.value
               ? "bg-ink text-ivory"
               : "text-muted hover:text-ink"

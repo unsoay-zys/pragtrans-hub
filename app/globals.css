@@ -17,6 +17,7 @@ html {
 
 body {
   @apply bg-paper text-ink antialiased font-sans;
+  overflow-x: hidden;
 }
 
 /* 期刊名：斜体浅灰（典藏期刊风格） */
