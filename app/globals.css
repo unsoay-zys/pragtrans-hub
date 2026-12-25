@@ -1,0 +1,12 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* 期刊名：紫色斜体（沿用已验证的术语高亮配色体系） */
+.journal-name {
+  @apply italic text-purple-700 font-medium;
+}

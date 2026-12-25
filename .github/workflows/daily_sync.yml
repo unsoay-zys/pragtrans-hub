@@ -1,0 +1,28 @@
+name: Daily Sync
+
+# 每天北京时间 08:00（UTC 00:00）增量抓取最近 7 天文献；也可在 Actions 页面手动触发
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r scraper/requirements.txt
+
+      - name: Fetch papers (daily, last 7 days)
+        run: python scraper/fetch_papers.py --mode daily
+        env:
+          # 在 GitHub 仓库 Settings → Secrets and variables → Actions 中配置：
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPENALEX_MAILTO: ${{ secrets.OPENALEX_MAILTO }}

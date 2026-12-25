@@ -1,0 +1,22 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# env — 含 service_role key，绝不提交
+.env.local
+.env*.local
+
+# python
+__pycache__/
+*.pyc
+.venv/
+
+# misc
+.DS_Store
+*.log
+
+# internal workbuddy notes (not project source)
+.workbuddy/
