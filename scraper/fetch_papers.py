@@ -227,11 +227,8 @@ def sb_count(table):
 # ----------------------------------------------------------------------------
 # OpenAlex
 # ----------------------------------------------------------------------------
-# 中文刊在 OpenAlex 以中文 display_name 登记，需别名比对
-JOURNAL_ALIASES = {
-    "Chinese Translators Journal": ["中国翻译"],
-    "Foreign Language Teaching and Research": ["外语教学与研究"],
-}
+# 刊名别名映射（如某刊在 OpenAlex 使用不同语言/名称时在此补充）
+JOURNAL_ALIASES = {}
 
 
 def resolve_source_id(journal):
@@ -254,7 +251,7 @@ def resolve_source_id(journal):
         aliases = [our_name] + [
             a.lower() for a in JOURNAL_ALIASES.get(journal["name"], [])
         ]
-        # 名称宽松比对：任一方包含另一方即视为匹配（处理副标题/中英文差异）
+        # 名称宽松比对：任一方包含另一方即视为匹配（处理副标题差异）
         if oa_name and any(
             oa_name in a or a in oa_name for a in aliases
         ):

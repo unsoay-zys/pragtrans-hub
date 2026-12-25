@@ -100,8 +100,8 @@ const DICT = {
     en: "Book reviews from journals and the LINGUIST List, with reviewed books highlighted.",
   },
   "pages.journalsDesc": {
-    zh: "本站收录的 27 本期刊。点击刊名可跳转至对应学科的筛选结果。",
-    en: "The 27 journals tracked by this site. Click a title to filter its articles.",
+    zh: "本站收录的 25 本期刊。点击刊名可跳转至对应学科的筛选结果。",
+    en: "The 25 journals tracked by this site. Click a title to filter its articles.",
   },
 
   // ── 通用 ──────────────────────────────

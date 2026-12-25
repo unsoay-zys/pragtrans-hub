@@ -1,5 +1,5 @@
 -- ============================================================================
--- PragTrans Hub — Seed: 27 本核心期刊（语用学 13 + 翻译学 14）
+-- PragTrans Hub — Seed: 25 本核心期刊（语用学 13 + 翻译学 12）
 -- ----------------------------------------------------------------------------
 -- 数据真实性说明（按项目硬性规则）：
 --   · 刊名与 ISSN 依据出版社长期公开记录整理，置信度高的不另标注；
@@ -39,9 +39,6 @@ insert into public.journals (name, issn, eissn, field, tier, needs_keyword_filte
   ('Across Languages and Cultures',           '1585-1923', '1588-2519', 'translation', 'T2', false, 'Akadémiai Kiadó'),
   ('The Interpreter and Translator Trainer',  '1750-399X', '1757-0417', 'translation', 'T2', false, 'Taylor & Francis'),
   ('Translation and Interpreting Studies',    '1932-2798', '1876-2700', 'translation', 'T2', false, 'John Benjamins'),
-  ('Chinese Translators Journal',             '1000-873X', null,        'translation', 'T2', false, '中国翻译协会'),
-  -- 宽口径期刊：需关键词池过滤出翻译研究论文
-  ('Foreign Language Teaching and Research',  '1000-0429', null,        'translation', 'T3', true,  '外语教学与研究出版社'),
   ('The Journal of Specialised Translation',  '1740-357X', null,        'translation', 'T3', false, 'University of Roehampton'),
   ('Translation Spaces',                      '2211-3711', '2211-372X', 'translation', 'T3', false, 'John Benjamins')  -- ⚠ ISSN 未核验（记忆置信度中等），请以 https://benjamins.com/catalog/ts 为准
 on conflict (name) do nothing;

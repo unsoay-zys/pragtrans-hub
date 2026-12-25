@@ -97,7 +97,7 @@ export async function getBookReviews(): Promise<BookReview[]> {
   return (data ?? []) as unknown as BookReview[];
 }
 
-/** 期刊目录（27 本） */
+/** 期刊目录（25 本） */
 export async function getJournals(): Promise<Journal[]> {
   const { data } = await supabase
     .from("journals")
