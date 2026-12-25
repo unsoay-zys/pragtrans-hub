@@ -71,14 +71,42 @@ TRANSLATION_PATTERNS = [
 PRAG_RE = re.compile("|".join(f"(?:{p})" for p in PRAGMATICS_PATTERNS), re.IGNORECASE)
 TRANS_RE = re.compile("|".join(f"(?:{p})" for p in TRANSLATION_PATTERNS), re.IGNORECASE)
 
+# 书评标题特征：Book review / Review of / Reviewed work / Review essay 等
 BOOK_REVIEW_TITLE_RE = re.compile(
-    r"^\s*(?:book review[:\s]|review[:\s—–-]|review of\b)", re.IGNORECASE
-)
-# “Review of 'X' by Y” / “Book Review: X by Y” 等常见格式（尽力而为，解析不到则留空）
-REVIEW_OF_RE = re.compile(
-    r"review(?:\s+of)?\s*[:\s—–-]+\s*[“\"']?(.+?)[”\"']?\s+by\s+(.+?)\s*$",
+    r"(?:"
+    r"^\s*book[- ]reviews?\b"                       # Book review: ... / Book reviews
+    r"|^\s*reviewed work\b"                         # Reviewed work: ...
+    r"|^\s*review of\b"                             # Review of ...
+    r"|^\s*review(?: essay)?\s*[:\-–—]"             # Review: ... / Review essay: ...
+    r"|\bbook[- ]review\s+of\b"                     # A book review of ...
+    r"|\breview of the book\b"                      # Review of the book ...
+    r")",
     re.IGNORECASE,
 )
+# 明确的“学术综述类”标题，避免把综述论文误判为书评
+NON_BOOK_REVIEW_RE = re.compile(
+    r"\b(?:literature review|systematic review|scoping review|umbrella review|"
+    r"review of (?:the )?literature|research review|"
+    r"critical review of (?:the )?(?:literature|research))\b",
+    re.IGNORECASE,
+)
+# “Review of 'X' by Y” / “Book Review: X by Y” / “Reviewed work: X, by Y (Year)”
+# 等常见格式（尽力而为，解析不到则留空）
+REVIEW_OF_RE = re.compile(
+    r"(?:review(?:ed work)?(?:\s+of)?|book[- ]review(?:\s+of)?)\s*[:\s—–-]+"
+    r"\s*[“\"']?(.+?)[”\"']?\s+by\s+(.+?)\s*$",
+    re.IGNORECASE,
+)
+
+
+def is_book_review(w, title):
+    """判定 OpenAlex work 是否为书评：优先用类型字段，再结合标题特征，并排除综述类。"""
+    if NON_BOOK_REVIEW_RE.search(title):
+        return False
+    wtype = (w.get("type") or "").lower()
+    if wtype == "review":
+        return True
+    return bool(BOOK_REVIEW_TITLE_RE.search(title))
 
 
 # ----------------------------------------------------------------------------
@@ -377,10 +405,50 @@ def run(mode, limit_pages=0, only_journals=None, skip_linguist=False):
 
 
 def map_work(w, journal):
-    """OpenAlex work → articles 行 + （若是书评）book_reviews 行。"""
+    """OpenAlex work → (articles 行, book_reviews 行)，二选一，严格互斥。
+
+    书评（is_book_review 判定为真）只在 book_reviews 表落库，返回 (None, review)；
+    普通论文只在 articles 表落库，返回 (row, None)。抓取阶段即完成分流，
+    不依赖数据库后置清理。
+    """
     title = (w.get("title") or "").strip()
     if not title:
         return None, None
+
+    doi = w.get("doi")
+    if doi:
+        doi = doi.replace("https://doi.org/", "").replace("http://dx.doi.org/", "")
+    openalex_id = (w.get("id") or "").rsplit("/", 1)[-1]
+    unique_key = f"doi:{doi}" if doi else f"oa:{openalex_id}"
+    if unique_key in ("doi:", "oa:"):
+        return None, None
+
+    authors = [
+        a.get("author", {}).get("display_name")
+        for a in (w.get("authorships") or [])
+        if a.get("author", {}).get("display_name")
+    ]
+    loc = w.get("primary_location") or {}
+    url = loc.get("landing_page_url") or (f"https://doi.org/{doi}" if doi else None)
+
+    # ── 分流：书评优先判定，且不受学科关键词池过滤影响 ──────────────────────
+    if is_book_review(w, title):
+        book, book_authors = parse_reviewed_book(title)
+        review = {
+            "unique_key": f"rev:{unique_key}",
+            "source": "journal",
+            "review_title": title,
+            "reviewed_book_title": book,
+            "reviewed_book_authors": book_authors,
+            "reviewer": "; ".join(authors) if authors else None,
+            "journal_id": journal["id"],
+            "doi": doi,
+            "url": url,
+            "publication_date": w.get("publication_date"),
+        }
+        return None, review
+
+    # ── 普通期刊论文 ────────────────────────────────────────────────────────
     abstract = reconstruct_abstract(w.get("abstract_inverted_index"))
     text_for_match = f"{title} {abstract or ''}"
 
@@ -407,21 +475,6 @@ def map_work(w, journal):
     if matched_trans:
         fields.add("translation")
 
-    doi = w.get("doi")
-    if doi:
-        doi = doi.replace("https://doi.org/", "").replace("http://dx.doi.org/", "")
-    openalex_id = (w.get("id") or "").rsplit("/", 1)[-1]
-    unique_key = f"doi:{doi}" if doi else f"oa:{openalex_id}"
-    if unique_key in ("doi:", "oa:"):
-        return None, None
-
-    authors = [
-        a.get("author", {}).get("display_name")
-        for a in (w.get("authorships") or [])
-        if a.get("author", {}).get("display_name")
-    ]
-    loc = w.get("primary_location") or {}
-
     row = {
         "doi": doi,
         "unique_key": unique_key,
@@ -433,27 +486,10 @@ def map_work(w, journal):
         "publication_date": w.get("publication_date"),
         "fields": sorted(fields),
         "source_type": "openalex",
-        "url": loc.get("landing_page_url") or (f"https://doi.org/{doi}" if doi else None),
+        "url": url,
         "cited_by_count": w.get("cited_by_count") or 0,
     }
-
-    review = None
-    is_review = (w.get("type") == "review") or bool(BOOK_REVIEW_TITLE_RE.match(title))
-    if is_review:
-        book, book_authors = parse_reviewed_book(title)
-        review = {
-            "unique_key": f"rev:{unique_key}",
-            "source": "journal",
-            "review_title": title,
-            "reviewed_book_title": book,
-            "reviewed_book_authors": book_authors,
-            "reviewer": "; ".join(authors) if authors else None,
-            "journal_id": journal["id"],
-            "doi": doi,
-            "url": row["url"],
-            "publication_date": w.get("publication_date"),
-        }
-    return row, review
+    return row, None
 
 
 # ----------------------------------------------------------------------------

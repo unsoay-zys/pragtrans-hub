@@ -54,11 +54,10 @@ create index if not exists idx_articles_featured  on public.articles (is_feature
 create index if not exists idx_articles_fields    on public.articles using gin (fields);
 
 -- ----------------------------------------------------------------------------
--- 3. book_reviews — 书评（期刊书评 + LINGUIST List 书评）
+-- 3. book_reviews — 书评（期刊书评 + LINGUIST List 书评），与 articles 完全独立
 -- ----------------------------------------------------------------------------
 create table if not exists public.book_reviews (
   id                    uuid primary key default gen_random_uuid(),
-  article_id          uuid references public.articles(id) on delete set null, -- 期刊书评回链 articles；LINGUIST List 来源为 null
   unique_key          text not null unique,
   source              text not null check (source in ('journal', 'linguist_list')),
   review_title        text not null,
