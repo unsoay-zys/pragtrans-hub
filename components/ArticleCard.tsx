@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronDown, ChevronUp, Star } from "lucide-react";
+import { ChevronDown, ChevronUp, Star } from "lucide-react";
 import type { Article } from "@/lib/types";
 import { toBibtex } from "@/lib/bibtex";
 import { useI18n } from "@/lib/i18n";
@@ -15,6 +15,13 @@ export function ArticleCard({ article }: { article: Article }) {
   const [copied, setCopied] = useState(false);
 
   const journal = article.journals;
+  // 期刊名按学科配色：语用学青蓝、翻译学靛蓝、交叉紫色
+  const journalColor =
+    journal?.field === "pragmatics"
+      ? "text-[#0284C7]"
+      : journal?.field === "translation"
+        ? "text-[#4F46E5]"
+        : "text-[#7C3AED]";
 
   const copyBibtex = async () => {
     try {
@@ -28,26 +35,30 @@ export function ArticleCard({ article }: { article: Article }) {
 
   return (
     <article className="border-b border-hairline py-7 first:pt-0">
-      {/* 头部：刊名（斜体浅灰）+ 等级徽章 + 推荐标记 */}
-      <div className="mb-2 flex flex-wrap items-center gap-2.5 text-xs">
-        {journal?.name && <span className="journal-name">{journal.name}</span>}
+      {/* 头部：刊名（按学科明亮配色）+ 等级徽章 + 推荐标记 */}
+      <div className="mb-2.5 flex flex-wrap items-center gap-2.5 text-sm">
+        {journal?.name && (
+          <span className={`italic font-medium ${journalColor}`}>
+            {journal.name}
+          </span>
+        )}
         {journal?.tier && <TierBadge tier={journal.tier} />}
         {article.is_featured && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium tracking-wide text-[#9C3D34]">
-            <Star className="h-3 w-3 fill-[#9C3D34] text-[#9C3D34]" aria-hidden />
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold tracking-wide text-[#B91C1C]">
+            <Star className="h-3.5 w-3.5 fill-[#B91C1C] text-[#B91C1C]" aria-hidden />
             {t("card.featured")}
           </span>
         )}
       </div>
 
       {/* 学术标题：标准学术无衬线字体，高可读性 */}
-      <h3 className="mb-2 font-sans text-[17px] font-semibold leading-snug text-[#111315]">
+      <h3 className="mb-2 font-sans text-[19px] font-semibold leading-snug text-[#0F172A]">
         {article.url ? (
           <a
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-muted"
+            className="transition-colors hover:text-[#0284C7]"
           >
             {article.title}
           </a>
@@ -57,10 +68,10 @@ export function ArticleCard({ article }: { article: Article }) {
       </h3>
 
       {/* 作者 + 日期（日期等宽） */}
-      <div className="mb-3 text-xs leading-relaxed text-muted">
+      <div className="mb-3 text-[13.5px] leading-relaxed text-[#4B5563]">
         {article.authors.length > 0 && <span>{article.authors.join(", ")}</span>}
         {article.publication_date && (
-          <span className="ml-2 font-mono text-[11px] text-muted/80">
+          <span className="ml-2 font-mono text-[12.5px] text-[#6B7280]">
             · {article.publication_date}
           </span>
         )}
@@ -70,7 +81,7 @@ export function ArticleCard({ article }: { article: Article }) {
       {article.abstract ? (
         <div className="mb-3">
           <p
-            className={`text-[13px] leading-relaxed text-ink/80 ${
+            className={`text-[15px] leading-relaxed text-[#374151] ${
               expanded ? "" : "line-clamp-3"
             }`}
           >
@@ -78,44 +89,46 @@ export function ArticleCard({ article }: { article: Article }) {
           </p>
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-ink"
+            className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-[#0369A1] transition-colors hover:text-[#075985]"
           >
             {expanded ? (
               <>
-                <ChevronUp className="h-3 w-3" aria-hidden />
+                <ChevronUp className="h-3.5 w-3.5" aria-hidden />
                 {t("card.collapse")}
               </>
             ) : (
               <>
-                <ChevronDown className="h-3 w-3" aria-hidden />
+                <ChevronDown className="h-3.5 w-3.5" aria-hidden />
                 {t("card.expand")}
               </>
             )}
           </button>
         </div>
       ) : (
-        <p className="mb-3 text-xs italic text-muted/70">
+        <p className="mb-3 text-sm italic text-[#6B7280]">
           {t("card.noAbstract")}
         </p>
       )}
 
       {/* 操作区：克制的纯文字链接 DOI ↗ · BibTeX */}
-      <div className="flex flex-wrap items-center gap-2 text-xs font-medium tracking-wide">
+      <div className="flex flex-wrap items-center gap-2 text-sm font-semibold tracking-wide">
         {article.doi && (
           <a
             href={`https://doi.org/${article.doi}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-muted transition-colors hover:text-ink hover:underline"
+            className="text-[#0369A1] transition-colors hover:text-[#075985] hover:underline"
           >
             DOI ↗
           </a>
         )}
-        <span className="text-hairline">·</span>
+        <span className="text-[#CBD5E1]">·</span>
         <button
           onClick={copyBibtex}
           className={`transition-colors hover:underline ${
-            copied ? "text-[#355E58]" : "text-muted hover:text-ink"
+            copied
+              ? "text-[#047857]"
+              : "text-[#0369A1] hover:text-[#075985]"
           }`}
         >
           {copied ? t("card.copied") : "BibTeX"}
@@ -124,10 +137,10 @@ export function ArticleCard({ article }: { article: Article }) {
         {/* ▶ 预留开口：useAdmin() 返回 isAdmin: true 后此按钮自动出现。 */}
         {isAdmin && (
           <button
-            className="ml-2 inline-flex items-center gap-1 text-[#9C3D34] hover:underline"
+            className="ml-2 inline-flex items-center gap-1 text-[#B91C1C] hover:underline"
             title="Toggle featured (admin only)"
           >
-            <Star className="h-3 w-3" aria-hidden />
+            <Star className="h-3.5 w-3.5" aria-hidden />
           </button>
         )}
       </div>

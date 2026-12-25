@@ -20,9 +20,9 @@ body {
   overflow-x: hidden;
 }
 
-/* 期刊名：斜体浅灰（典藏期刊风格） */
+/* 期刊名：斜体中等深蓝灰，清晰可读 */
 .journal-name {
-  @apply italic text-muted font-normal;
+  @apply italic font-medium text-[#0369A1];
 }
 
 /* 选中文本：低饱和炭灰 */

@@ -1,5 +1,8 @@
 export type Field = "pragmatics" | "translation" | "both";
-export type Tier = "T1" | "T2" | "T3";
+/** JCR 分区（Web of Science / Clarivate，按影响因子 JIF 的学科最佳分区）；
+ *  A&HCI = 仅被艺术与人文引文索引收录、无 JCR 分区；
+ *  ESCI  = 仅被新兴来源引文索引收录、无 JCR 分区。 */
+export type Tier = "Q1" | "Q2" | "Q3" | "Q4" | "A&HCI" | "ESCI";
 
 export interface Journal {
   id: string;

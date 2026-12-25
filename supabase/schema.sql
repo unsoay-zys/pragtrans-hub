@@ -13,8 +13,8 @@ create table if not exists public.journals (
   issn                  text,                          -- 印刷版 ISSN
   eissn                 text,                          -- 电子版 ISSN（如有）
   field                 text not null check (field in ('pragmatics', 'translation', 'both')),
-  tier                  text not null check (tier in ('T1', 'T2', 'T3')),
-  needs_keyword_filter  boolean not null default false, -- T3/宽口径期刊：需关键词池二次过滤
+  tier                  text not null check (tier in ('Q1', 'Q2', 'Q3', 'Q4', 'A&HCI', 'ESCI')), -- JCR 分区（2025 JCR / 2026-06 版）；A&HCI/ESCI = 无 JCR 分区
+  needs_keyword_filter  boolean not null default false, -- 宽口径期刊：需关键词池二次过滤
   openalex_source_id    text,                          -- 抓取脚本首次运行时自动回填（如 S4210231476）
   publisher             text,
   created_at            timestamptz not null default now()

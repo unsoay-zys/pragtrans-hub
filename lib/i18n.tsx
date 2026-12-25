@@ -42,11 +42,11 @@ const DICT = {
   },
 
   // ── 筛选器 ────────────────────────────
-  "filters.tier": { zh: "等级", en: "Tier" },
+  "filters.tier": { zh: "JCR 分区", en: "JCR Quartile" },
   "filters.time": { zh: "时间范围", en: "Time range" },
   "filters.journal": { zh: "期刊", en: "Journal" },
   "filters.all": { zh: "全部", en: "All" },
-  "filters.allTiers": { zh: "全部等级", en: "All tiers" },
+  "filters.allTiers": { zh: "全部分区", en: "All quartiles" },
   "filters.allJournals": { zh: "全部期刊", en: "All journals" },
   "filters.t7d": { zh: "近 7 天", en: "Last 7 days" },
   "filters.t30d": { zh: "近 30 天", en: "Last 30 days" },
@@ -75,11 +75,11 @@ const DICT = {
   "journals.colName": { zh: "期刊", en: "Journal" },
   "journals.colIssn": { zh: "ISSN", en: "ISSN" },
   "journals.colField": { zh: "学科归属", en: "Field" },
-  "journals.colTier": { zh: "等级", en: "Tier" },
+  "journals.colTier": { zh: "JCR 分区", en: "JCR Quartile" },
   "journals.colPublisher": { zh: "出版商", en: "Publisher" },
   "journals.tierNote": {
-    zh: "T1/T2/T3 为本站编辑分级，非官方排名。",
-    en: "T1/T2/T3 are editorial tiers of this site, not official rankings.",
+    zh: "分区依据 JCR 2025（2026 年 6 月发布，Web of Science）各学科最佳分区；A&HCI / ESCI 表示该版 JCR 未给出分区，仅被相应索引收录。",
+    en: "Quartiles follow the best JCR quartile per category in JCR 2025 (released June 2026, Web of Science). A&HCI / ESCI indicate no JCR quartile in that release, indexed only in the respective citation index.",
   },
 
   // ── 页面标题与简介 ────────────────────

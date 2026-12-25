@@ -23,7 +23,7 @@ export function JournalsTable({ journals }: { journals: Journal[] }) {
 
   return (
     <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
-      <table className="w-full text-left text-sm">
+      <table className="w-full text-left text-[14px]">
         <thead className="bg-brand text-white">
           <tr>
             <th className="px-4 py-3 font-semibold">{t("journals.colName")}</th>
@@ -40,32 +40,34 @@ export function JournalsTable({ journals }: { journals: Journal[] }) {
         <tbody className="divide-y divide-slate-100">
           {journals.map((j) => (
             <tr key={j.id} className="hover:bg-slate-50">
-              <td className="px-4 py-2.5">
+              <td className="px-4 py-3">
                 <Link
                   href={fieldHref(j)}
-                  className="journal-name hover:underline"
+                  className="journal-name text-[14px] hover:underline"
                 >
                   {j.name}
                 </Link>
               </td>
-              <td className="px-4 py-2.5 font-mono text-xs text-slate-600">
+              <td className="px-4 py-3 font-mono text-[13px] text-[#4B5563]">
                 {j.issn ?? "—"}
                 {j.eissn && (
-                  <span className="text-slate-400"> / {j.eissn}</span>
+                  <span className="text-[#9CA3AF]"> / {j.eissn}</span>
                 )}
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-4 py-3">
                 <FieldBadge field={j.field} label={fieldLabel(j.field)} />
               </td>
-              <td className="px-4 py-2.5">
+              <td className="px-4 py-3">
                 <TierBadge tier={j.tier} />
               </td>
-              <td className="px-4 py-2.5 text-slate-600">{j.publisher ?? "—"}</td>
+              <td className="px-4 py-3 text-[14px] text-[#4B5563]">
+                {j.publisher ?? "—"}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="border-t border-slate-100 px-4 py-2 text-xs text-slate-500">
+      <p className="border-t border-slate-100 px-4 py-2.5 text-[13px] leading-relaxed text-[#4B5563]">
         {t("journals.tierNote")}
       </p>
     </div>

@@ -13,8 +13,12 @@ export function PageHeader({
   const { t } = useI18n();
   return (
     <div className="mb-6">
-      <h1 className="text-2xl font-bold text-brand">{t(titleKey)}</h1>
-      {descKey && <p className="mt-1 text-sm text-slate-600">{t(descKey)}</p>}
+      <h1 className="text-[28px] font-bold text-brand">{t(titleKey)}</h1>
+      {descKey && (
+        <p className="mt-1.5 text-[15px] leading-relaxed text-[#4B5563]">
+          {t(descKey)}
+        </p>
+      )}
     </div>
   );
 }

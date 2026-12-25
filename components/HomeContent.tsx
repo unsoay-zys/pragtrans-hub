@@ -64,29 +64,29 @@ export function HomeContent({
           <div className="grid w-full grid-cols-3 divide-x divide-white/15 border border-white/20 bg-slate-950/45 backdrop-blur-md lg:w-[440px]">
             <div className="px-4 py-4">
               <div className="font-mono text-2xl font-medium text-ivory">25</div>
-              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/60">
+              <div className="mt-2 font-mono text-[10px] tracking-[0.12em] text-ivory/80">
                 CORE JOURNALS
               </div>
-              <div className="mt-0.5 text-[10px] text-ivory/50">核心期刊</div>
+              <div className="mt-0.5 text-[11px] text-ivory/70">核心期刊</div>
             </div>
             <div className="px-4 py-4">
               <div className="flex items-center gap-1.5 font-mono text-sm text-ivory">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
                 <span>{syncDate}</span>
               </div>
-              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/60">
+              <div className="mt-2 font-mono text-[10px] tracking-[0.12em] text-ivory/80">
                 LATEST SYNC
               </div>
-              <div className="mt-0.5 text-[10px] text-ivory/50">每日同步</div>
+              <div className="mt-0.5 text-[11px] text-ivory/70">每日同步</div>
             </div>
             <div className="px-4 py-4">
-              <div className="font-mono text-[11px] font-medium leading-tight tracking-wider text-ivory">
+              <div className="font-mono text-xs font-medium leading-tight tracking-wider text-ivory">
                 OPENALEX CLOUD
               </div>
-              <div className="mt-2 font-mono text-[9px] tracking-[0.14em] text-ivory/60">
+              <div className="mt-2 font-mono text-[10px] tracking-[0.12em] text-ivory/80">
                 LIVE API
               </div>
-              <div className="mt-0.5 text-[10px] text-ivory/50">
+              <div className="mt-0.5 text-[11px] text-ivory/70">
                 全自动云端对接
               </div>
             </div>
@@ -98,31 +98,31 @@ export function HomeContent({
       <section className="relative z-10 mx-auto -mt-7 max-w-7xl px-4">
         <div className="my-8 flex flex-wrap items-center justify-between gap-3 rounded-md border border-hairline bg-white px-6 py-4 shadow-sm">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="shrink-0 text-[11px] font-semibold tracking-[0.12em] text-ink">
+            <span className="shrink-0 text-[13px] font-bold tracking-[0.08em] text-ink">
               {lang === "en" ? "FEATURED THIS WEEK" : "本周精读 · FEATURED"}
             </span>
-            <span className="h-3 w-px bg-hairline" aria-hidden />
+            <span className="h-3.5 w-px bg-hairline" aria-hidden />
             {featured.length > 0 ? (
               <a
                 href={featured[0].url ?? `https://doi.org/${featured[0].doi}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="truncate font-sans text-[15px] font-medium text-ink/85 transition-colors hover:text-ink"
+                className="truncate font-sans text-[15px] font-semibold text-[#0F172A] transition-colors hover:text-[#0284C7]"
               >
                 {featured[0].title}
                 {featured.length > 1 && (
-                  <span className="ml-2 font-mono text-[10px] font-normal text-muted">
+                  <span className="ml-2 font-mono text-[11px] font-normal text-[#6B7280]">
                     +{featured.length - 1}
                   </span>
                 )}
               </a>
             ) : (
-              <span className="truncate text-xs text-muted">
+              <span className="truncate text-sm text-[#4B5563]">
                 {t("home.noFeatured")}
               </span>
             )}
           </div>
-          <span className="shrink-0 font-mono text-[10px] tracking-[0.12em] text-muted">
+          <span className="shrink-0 font-mono text-[11px] tracking-[0.12em] text-[#6B7280]">
             {String(featured.length).padStart(2, "0")} SELECTED
           </span>
         </div>
@@ -133,13 +133,13 @@ export function HomeContent({
         <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
           <div>
             <div className="mb-6 flex items-center justify-between border-b border-hairline pb-3">
-              <h2 className="flex items-center gap-3 text-[13px] font-semibold tracking-[0.06em] text-ink">
+              <h2 className="flex items-center gap-3 text-[14px] font-semibold tracking-[0.06em] text-ink">
                 <span className="inline-block h-5 w-[2px] bg-ink" aria-hidden />
                 {colLabel("01", "语用学", "PRAGMATICS")}
               </h2>
               <Link
                 href="/pragmatics"
-                className="inline-flex items-center gap-1 text-xs font-medium tracking-wide text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold tracking-wide text-[#0369A1] transition-colors hover:text-[#075985]"
               >
                 {viewAll}
                 <ArrowRight className="h-3 w-3" aria-hidden />
@@ -150,20 +150,20 @@ export function HomeContent({
                 <ArticleCard key={a.id} article={a} />
               ))}
               {pragmatics.length === 0 && (
-                <p className="py-8 text-xs text-muted">{t("common.empty")}</p>
+                <p className="py-8 text-sm text-[#4B5563]">{t("common.empty")}</p>
               )}
             </div>
           </div>
 
           <div>
             <div className="mb-6 flex items-center justify-between border-b border-hairline pb-3">
-              <h2 className="flex items-center gap-3 text-[13px] font-semibold tracking-[0.06em] text-ink">
+              <h2 className="flex items-center gap-3 text-[14px] font-semibold tracking-[0.06em] text-ink">
                 <span className="inline-block h-5 w-[2px] bg-ink" aria-hidden />
                 {colLabel("02", "翻译学", "TRANSLATION")}
               </h2>
               <Link
                 href="/translation"
-                className="inline-flex items-center gap-1 text-xs font-medium tracking-wide text-muted transition-colors hover:text-ink"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold tracking-wide text-[#4F46E5] transition-colors hover:text-[#4338CA]"
               >
                 {viewAll}
                 <ArrowRight className="h-3 w-3" aria-hidden />
@@ -174,7 +174,7 @@ export function HomeContent({
                 <ArticleCard key={a.id} article={a} />
               ))}
               {translation.length === 0 && (
-                <p className="py-8 text-xs text-muted">{t("common.empty")}</p>
+                <p className="py-8 text-sm text-[#4B5563]">{t("common.empty")}</p>
               )}
             </div>
           </div>

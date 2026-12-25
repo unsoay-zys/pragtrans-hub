@@ -97,15 +97,23 @@ export async function getBookReviews(): Promise<BookReview[]> {
   return (data ?? []) as unknown as BookReview[];
 }
 
+/** JCR 分区展示顺序：Q1→Q4→A&HCI→ESCI（避免字符串排序把 A&HCI 排在 Q1 前） */
+const TIER_RANK: Record<string, number> = {
+  Q1: 1,
+  Q2: 2,
+  Q3: 3,
+  Q4: 4,
+  "A&HCI": 5,
+  ESCI: 6,
+};
+const byTier = (a: Journal, b: Journal) =>
+  (TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9) ||
+  a.name.localeCompare(b.name);
+
 /** 期刊目录（25 本） */
 export async function getJournals(): Promise<Journal[]> {
-  const { data } = await supabase
-    .from("journals")
-    .select("*")
-    .order("field", { ascending: true })
-    .order("tier", { ascending: true })
-    .order("name", { ascending: true });
-  return (data ?? []) as Journal[];
+  const { data } = await supabase.from("journals").select("*");
+  return ((data ?? []) as Journal[]).sort(byTier);
 }
 
 /** 频道页筛选器候选：某学科（含 both）期刊清单 */
@@ -113,8 +121,6 @@ export async function getJournalsForField(field: Field): Promise<Journal[]> {
   const { data } = await supabase
     .from("journals")
     .select("*")
-    .or(`field.eq.${field},field.eq.both`)
-    .order("tier", { ascending: true })
-    .order("name", { ascending: true });
-  return (data ?? []) as Journal[];
+    .or(`field.eq.${field},field.eq.both`);
+  return ((data ?? []) as Journal[]).sort(byTier);
 }

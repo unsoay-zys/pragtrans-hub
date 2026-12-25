@@ -23,13 +23,13 @@ export function Navbar() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
         <Link href="/" className="flex items-center gap-3">
           {/* 极简几何线框符号 [P/T] */}
-          <span className="font-mono text-xs font-medium tracking-tight text-ink">
+          <span className="font-mono text-sm font-medium tracking-tight text-ink">
             [P/T]
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-ink">
+          <span className="text-[16px] font-semibold tracking-tight text-ink">
             PragTrans Hub
           </span>
-          <span className="rounded-sm border border-hairline px-1.5 py-0.5 font-mono text-[9px] leading-none text-muted">
+          <span className="rounded-sm border border-hairline px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-500">
             v1.0
           </span>
         </Link>
@@ -42,10 +42,10 @@ export function Navbar() {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`px-3 py-1.5 text-xs font-medium tracking-wide transition-colors ${
+                className={`px-3 py-1.5 text-[14px] font-medium tracking-wide transition-colors ${
                   active
-                    ? "text-ink"
-                    : "text-muted hover:text-ink"
+                    ? "font-semibold text-ink"
+                    : "text-[#4B5563] hover:text-ink"
                 }`}
               >
                 {t(l.key)}

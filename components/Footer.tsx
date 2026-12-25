@@ -63,7 +63,7 @@ export function Footer() {
 
       {/* 极简版权与技术栈小字 */}
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-6 text-[11px] tracking-wide text-ivory/45 sm:flex-row sm:items-center">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 py-6 text-[12.5px] tracking-wide text-ivory/60 sm:flex-row sm:items-center">
           <span>© 2026 PragTrans Hub · {t("footer.madeFor")}</span>
           <span>NEXT.JS · SUPABASE · {t("footer.dataSource")}</span>
         </div>

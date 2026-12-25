@@ -8,7 +8,7 @@ export function ArticleList({ articles }: { articles: Article[] }) {
   const { t } = useI18n();
   if (articles.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+      <p className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center text-[15px] text-[#4B5563]">
         {t("common.noResults")}
       </p>
     );

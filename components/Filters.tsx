@@ -5,7 +5,7 @@ import { Filter } from "lucide-react";
 import type { Journal } from "@/lib/types";
 import { useI18n, type DictKey } from "@/lib/i18n";
 
-const TIERS = ["T1", "T2", "T3"] as const;
+const TIERS = ["Q1", "Q2", "Q3", "Q4", "A&HCI", "ESCI"] as const;
 const TIME_OPTIONS: { value: string; key: DictKey }[] = [
   { value: "all", key: "filters.tall" },
   { value: "7d", key: "filters.t7d" },
@@ -42,16 +42,16 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
   };
 
   const selectCls =
-    "w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-800 focus:border-brand-light focus:outline-none focus:ring-1 focus:ring-brand-light";
+    "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[14px] text-slate-900 focus:border-brand-light focus:outline-none focus:ring-1 focus:ring-brand-light";
 
   return (
-    <aside className="w-full shrink-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm lg:w-60">
-      <div className="mb-3 flex items-center gap-2 text-sm font-bold text-brand">
+    <aside className="w-full shrink-0 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:w-64">
+      <div className="mb-4 flex items-center gap-2 text-[15px] font-bold text-brand">
         <Filter className="h-4 w-4" aria-hidden />
         {t("filters.tier")} / {t("filters.time")} / {t("filters.journal")}
       </div>
 
-      <label className="mb-1 block text-xs font-semibold text-slate-500">
+      <label className="mb-1.5 block text-[13px] font-semibold text-slate-600">
         {t("filters.tier")}
       </label>
       <select
@@ -67,7 +67,7 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
         ))}
       </select>
 
-      <label className="mb-1 block text-xs font-semibold text-slate-500">
+      <label className="mb-1.5 block text-[13px] font-semibold text-slate-600">
         {t("filters.time")}
       </label>
       <select
@@ -82,7 +82,7 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
         ))}
       </select>
 
-      <label className="mb-1 block text-xs font-semibold text-slate-500">
+      <label className="mb-1.5 block text-[13px] font-semibold text-slate-600">
         {t("filters.journal")}
       </label>
       <select
@@ -98,7 +98,7 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
         ))}
       </select>
 
-      <div className="border-t border-slate-100 pt-3 text-sm font-semibold text-brand">
+      <div className="border-t border-slate-100 pt-3 text-[14px] font-semibold text-brand">
         {resultCount} {t("filters.resultCount")}
       </div>
     </aside>
