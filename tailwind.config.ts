@@ -9,16 +9,30 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        // Inter：正文 / UI；Instrument Serif：学术标题与主标斜体点缀；JetBrains Mono：数字 / 日期 / 徽章
+        sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+        serif: ["'Instrument Serif'", "Georgia", "serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
       colors: {
-        // 主色：深海洋蓝（已验证配色方案的页头蓝）
+        // 建筑极简 × 典藏期刊：雪花白 / 深炭黑 / 辅助灰 / 极细分割线
+        paper: "#FAFAFA",
+        ink: "#111315",
+        muted: "#6B7280",
+        hairline: "#E5E7EB",
+        ivory: "#F8F8F6",
+        charcoal: "#0F1215",
+        // 兼容二级页面既有 class 名，统一映射到炭黑灰阶
         brand: {
-          DEFAULT: "#0e3a5c",
-          dark: "#0a2c46",
-          light: "#155a8a",
+          DEFAULT: "#111315",
+          dark: "#0F1215",
+          light: "#374151",
         },
         field: {
-          pragmatics: "#7c3aed", // 语用学：紫
-          translation: "#0d9488", // 翻译学：青
+          pragmatics: "#3F4A5A",
+          translation: "#4B5E5A",
+          both: "#4B4D63",
         },
       },
     },

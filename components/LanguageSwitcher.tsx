@@ -12,17 +12,17 @@ const OPTIONS: { value: Lang; label: string }[] = [
 export function LanguageSwitcher() {
   const { lang, setLang } = useI18n();
   return (
-    <div className="flex items-center gap-1 rounded-full bg-white/10 p-1">
-      <Languages className="ml-1 h-4 w-4 text-white/70" aria-hidden />
+    <div className="flex items-center gap-1 rounded-sm border border-hairline px-1 py-0.5">
+      <Languages className="ml-1 h-3.5 w-3.5 text-muted" aria-hidden />
       {OPTIONS.map((o) => (
         <button
           key={o.value}
           onClick={() => setLang(o.value)}
           aria-pressed={lang === o.value}
-          className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+          className={`rounded-sm px-2 py-1 font-mono text-[10px] font-medium tracking-wide transition-colors ${
             lang === o.value
-              ? "bg-white text-brand shadow"
-              : "text-white/80 hover:bg-white/10"
+              ? "bg-ink text-ivory"
+              : "text-muted hover:text-ink"
           }`}
         >
           {o.label}

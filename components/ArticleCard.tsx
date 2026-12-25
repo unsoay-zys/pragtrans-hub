@@ -1,14 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  ExternalLink,
-  Star,
-} from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Star } from "lucide-react";
 import type { Article } from "@/lib/types";
 import { toBibtex } from "@/lib/bibtex";
 import { useI18n } from "@/lib/i18n";
@@ -34,27 +27,27 @@ export function ArticleCard({ article }: { article: Article }) {
   };
 
   return (
-    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
-      {/* 头部：期刊名（紫色斜体）+ 等级徽章 + 推荐标记 */}
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+    <article className="border-b border-hairline py-7 first:pt-0">
+      {/* 头部：刊名（斜体浅灰）+ 等级徽章 + 推荐标记 */}
+      <div className="mb-2 flex flex-wrap items-center gap-2.5 text-xs">
         {journal?.name && <span className="journal-name">{journal.name}</span>}
         {journal?.tier && <TierBadge tier={journal.tier} />}
         {article.is_featured && (
-          <span className="inline-flex items-center gap-1 rounded bg-rose-100 px-1.5 py-0.5 text-[11px] font-bold text-rose-700">
-            <Star className="h-3 w-3 fill-rose-600 text-rose-600" aria-hidden />
+          <span className="inline-flex items-center gap-1 font-mono text-[10px] tracking-wider text-[#9C3D34]">
+            <Star className="h-3 w-3 fill-[#9C3D34] text-[#9C3D34]" aria-hidden />
             {t("card.featured")}
           </span>
         )}
       </div>
 
-      {/* 标题（保持英文原文） */}
-      <h3 className="mb-1.5 text-base font-semibold leading-snug text-slate-900">
+      {/* 学术标题：Instrument Serif 点缀 */}
+      <h3 className="mb-2 font-serif text-[21px] leading-snug text-ink">
         {article.url ? (
           <a
             href={article.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-brand-light hover:underline"
+            className="transition-colors hover:text-muted"
           >
             {article.title}
           </a>
@@ -63,13 +56,11 @@ export function ArticleCard({ article }: { article: Article }) {
         )}
       </h3>
 
-      {/* 作者 + 日期 */}
-      <div className="mb-3 text-sm text-slate-600">
-        {article.authors.length > 0 && (
-          <span>{article.authors.join(", ")}</span>
-        )}
+      {/* 作者 + 日期（日期等宽） */}
+      <div className="mb-3 text-xs leading-relaxed text-muted">
+        {article.authors.length > 0 && <span>{article.authors.join(", ")}</span>}
         {article.publication_date && (
-          <span className="ml-2 text-slate-400">
+          <span className="ml-2 font-mono text-[11px] text-muted/80">
             · {article.publication_date}
           </span>
         )}
@@ -79,7 +70,7 @@ export function ArticleCard({ article }: { article: Article }) {
       {article.abstract ? (
         <div className="mb-3">
           <p
-            className={`text-sm leading-relaxed text-slate-700 ${
+            className={`text-[13px] leading-relaxed text-ink/80 ${
               expanded ? "" : "line-clamp-3"
             }`}
           >
@@ -87,63 +78,56 @@ export function ArticleCard({ article }: { article: Article }) {
           </p>
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-brand-light hover:underline"
+            className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] tracking-wide text-muted transition-colors hover:text-ink"
           >
             {expanded ? (
               <>
-                <ChevronUp className="h-3.5 w-3.5" aria-hidden />
+                <ChevronUp className="h-3 w-3" aria-hidden />
                 {t("card.collapse")}
               </>
             ) : (
               <>
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden />
+                <ChevronDown className="h-3 w-3" aria-hidden />
                 {t("card.expand")}
               </>
             )}
           </button>
         </div>
       ) : (
-        <p className="mb-3 text-sm italic text-slate-400">
+        <p className="mb-3 text-xs italic text-muted/70">
           {t("card.noAbstract")}
         </p>
       )}
 
-      {/* 操作区：DOI 链接 + 复制 BibTeX + （预留）星标 */}
-      <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+      {/* 操作区：克制的纯文字链接 DOI ↗ · BibTeX */}
+      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tracking-wide">
         {article.doi && (
           <a
             href={`https://doi.org/${article.doi}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-brand-light hover:text-brand-light"
+            className="text-muted transition-colors hover:text-ink hover:underline"
           >
-            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-            DOI
+            DOI ↗
           </a>
         )}
+        <span className="text-hairline">·</span>
         <button
           onClick={copyBibtex}
-          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-white transition-colors ${
-            copied ? "bg-emerald-600" : "bg-brand hover:bg-brand-light"
+          className={`transition-colors hover:underline ${
+            copied ? "text-[#355E58]" : "text-muted hover:text-ink"
           }`}
         >
-          {copied ? (
-            <Check className="h-3.5 w-3.5" aria-hidden />
-          ) : (
-            <Copy className="h-3.5 w-3.5" aria-hidden />
-          )}
-          {copied ? t("card.copied") : t("card.copyBibtex")}
+          {copied ? t("card.copied") : "BibTeX"}
         </button>
 
-        {/* ▶ 预留开口：useAdmin() 返回 isAdmin: true 后此按钮自动出现。
-              点击将调用 Supabase UPDATE articles SET is_featured，
-              数据库侧策略见 supabase/schema.sql 末尾注释。 */}
+        {/* ▶ 预留开口：useAdmin() 返回 isAdmin: true 后此按钮自动出现。 */}
         {isAdmin && (
           <button
-            className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-amber-600"
+            className="ml-2 inline-flex items-center gap-1 text-[#9C3D34] hover:underline"
             title="Toggle featured (admin only)"
           >
-            <Star className="h-3.5 w-3.5" aria-hidden />
+            <Star className="h-3 w-3" aria-hidden />
           </button>
         )}
       </div>

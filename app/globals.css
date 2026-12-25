@@ -2,11 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+:root {
+  --paper: #fafafa;
+  --ink: #111315;
+  --muted: #6b7280;
+  --hairline: #e5e7eb;
+  --ivory: #f8f8f6;
+  --charcoal: #0f1215;
 }
 
-/* 期刊名：紫色斜体（沿用已验证的术语高亮配色体系） */
+html {
+  background-color: var(--paper);
+}
+
+body {
+  @apply bg-paper text-ink antialiased font-sans;
+}
+
+/* 期刊名：斜体浅灰（典藏期刊风格） */
 .journal-name {
-  @apply italic text-purple-700 font-medium;
+  @apply italic text-muted font-normal;
+}
+
+/* 选中文本：低饱和炭灰 */
+::selection {
+  background-color: #d9dde2;
+  color: var(--ink);
 }
