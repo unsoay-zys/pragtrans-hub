@@ -131,6 +131,32 @@ const DICT = {
     en: "The 25 journals tracked by this site. Click a title to filter its articles.",
   },
 
+  // ── 高频研究热点 / 短语云 ──────────────
+  "cloud.title": { zh: "高频研究热点", en: "Trending Research Topics" },
+  "cloud.subtitle": {
+    zh: "基于当前文献标题与摘要自动提取",
+    en: "Auto-extracted from titles & abstracts of loaded articles",
+  },
+  "cloud.range30": { zh: "近 30 天", en: "30d" },
+  "cloud.range90": { zh: "近 90 天", en: "90d" },
+  "cloud.rangeAll": { zh: "全部", en: "All" },
+  "cloud.expand": { zh: "展开全部", en: "Show all" },
+  "cloud.collapse": { zh: "收起", en: "Collapse" },
+  "cloud.hint": {
+    zh: "点击热词筛选下方文献",
+    en: "Click a topic to filter the articles below",
+  },
+  "cloud.clear": { zh: "清除筛选", en: "Clear filter" },
+  "cloud.empty": {
+    zh: "暂无可提取的热点词",
+    en: "No topics to extract yet",
+  },
+  "cloud.papers": { zh: "篇", en: "articles" },
+  "cloud.rangeAria": {
+    zh: "热词统计时间范围",
+    en: "Topic time window",
+  },
+
   // ── 通用 ──────────────────────────────
   "common.noResults": {
     zh: "暂无符合条件的文献。抓取任务每天 08:00（北京时间）更新。",

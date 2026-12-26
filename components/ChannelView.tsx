@@ -4,7 +4,7 @@ import type { Field } from "@/lib/types";
 import type { DictKey } from "@/lib/i18n";
 import { PageHeader } from "./PageHeader";
 import { Filters } from "./Filters";
-import { ArticleList } from "./ArticleList";
+import { ArticleFeed } from "./ArticleFeed";
 
 export interface ChannelSearchParams {
   tier?: string;
@@ -46,7 +46,7 @@ export async function ChannelView({
           />
         </Suspense>
         <div className="min-w-0 flex-1">
-          <ArticleList articles={articles} />
+          <ArticleFeed articles={articles} field={field} />
         </div>
       </div>
     </div>

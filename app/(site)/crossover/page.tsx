@@ -1,6 +1,6 @@
 import { getCrossover } from "@/lib/data";
 import { PageHeader } from "@/components/PageHeader";
-import { ArticleList } from "@/components/ArticleList";
+import { ArticleFeed } from "@/components/ArticleFeed";
 
 export const revalidate = 300;
 
@@ -13,7 +13,7 @@ export default async function CrossoverPage() {
         descKey="pages.crossoverDesc"
         accentField="both"
       />
-      <ArticleList articles={articles} />
+      <ArticleFeed articles={articles} field="both" />
     </div>
   );
 }
