@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Landmark, X } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
 
@@ -144,147 +145,149 @@ export function InstitutionalAccessButton() {
         )}
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-4 backdrop-blur-[2px]"
-          onClick={() => setOpen(false)}
-        >
+      {open &&
+        createPortal(
           <div
-            className="w-full max-w-md rounded-lg border border-[#E5E4DE] bg-[#F5F3ED] p-5 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/30 p-4 backdrop-blur-[2px]"
+            onClick={() => setOpen(false)}
           >
-            <div className="mb-4 flex items-center justify-between border-b border-[#E5E4DE] pb-3">
-              <div className="flex items-center gap-2 text-ink">
-                <Landmark className="h-4 w-4 text-[#527C78]" aria-hidden />
-                <h2 className="text-[15px] font-semibold">
-                  {pick(lang, "机构全文访问", "Institutional Access")}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded p-1 text-muted hover:text-ink"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSave} className="space-y-4">
-              {/* 代理模式选择 */}
-              <div className="space-y-2">
-                <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
-                  {pick(lang, "代理模式", "Proxy Mode")}
-                </label>
-                <div className="grid grid-cols-1 gap-2">
-                  <label
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5 text-sm transition-colors ${
-                      mode === "query"
-                        ? "border-[#527C78] bg-white"
-                        : "border-[#E5E4DE] bg-white/50 hover:bg-white"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="proxyMode"
-                      value="query"
-                      checked={mode === "query"}
-                      onChange={() => setMode("query")}
-                      className="mt-1 accent-[#527C78]"
-                    />
-                    <div>
-                      <div className="font-medium text-ink">
-                        {pick(lang, "Query 参数代理（如东北师大 eproxy）", "Query Param Proxy (e.g. eproxy)")}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-muted">
-                        https://eproxy.library.nenu.edu.cn
-                      </div>
-                    </div>
-                  </label>
-
-                  <label
-                    className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5 text-sm transition-colors ${
-                      mode === "prefix"
-                        ? "border-[#527C78] bg-white"
-                        : "border-[#E5E4DE] bg-white/50 hover:bg-white"
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="proxyMode"
-                      value="prefix"
-                      checked={mode === "prefix"}
-                      onChange={() => setMode("prefix")}
-                      className="mt-1 accent-[#527C78]"
-                    />
-                    <div>
-                      <div className="font-medium text-ink">
-                        {pick(lang, "标准前缀代理（EZproxy 等）", "Prefix Proxy (EZproxy, etc.)")}
-                      </div>
-                      <div className="mt-0.5 font-mono text-[11px] text-muted">
-                        https://ezproxy.xxx.edu/login?url=
-                      </div>
-                    </div>
-                  </label>
+            <div
+              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-lg border border-[#E5E4DE] bg-[#F5F3ED] p-5 shadow-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-[#E5E4DE] pb-3">
+                <div className="flex items-center gap-2 text-ink">
+                  <Landmark className="h-4 w-4 text-[#527C78]" aria-hidden />
+                  <h2 className="text-[15px] font-semibold">
+                    {pick(lang, "机构全文访问", "Institutional Access")}
+                  </h2>
                 </div>
-              </div>
-
-              {/* 代理地址输入框 */}
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
-                  {mode === "query"
-                    ? pick(lang, "代理域名", "Proxy Origin")
-                    : pick(lang, "代理前缀 URL", "Proxy Prefix URL")}
-                </label>
-                <input
-                  type="url"
-                  value={baseUrl}
-                  onChange={(e) => setBaseUrl(e.target.value)}
-                  placeholder={
-                    mode === "query"
-                      ? "https://eproxy.library.nenu.edu.cn"
-                      : "https://ezproxy.xxx.edu/login?url="
-                  }
-                  className="w-full rounded-md border border-[#E5E4DE] bg-white px-3 py-2 font-mono text-xs text-ink outline-none focus:border-[#527C78]"
-                />
-              </div>
-
-              <p className="text-xs leading-relaxed text-muted">
-                {pick(
-                  lang,
-                  "配置仅保存在当前浏览器本地，配置后文献卡片将显示「机构全文 ↗」直达按钮。",
-                  "Saved locally in this browser only. Article cards will show a \"Full Text (Proxy) ↗\" button once configured."
-                )}
-              </p>
-
-              <div className="flex items-center justify-end gap-2 border-t border-[#E5E4DE] pt-3">
-                {isActive && (
-                  <button
-                    type="button"
-                    onClick={handleClear}
-                    className="mr-auto rounded-md border border-[#E5E4DE] bg-white px-3 py-1.5 text-xs font-medium text-[#92563F] hover:border-[#92563F]"
-                  >
-                    {pick(lang, "清除配置", "Clear")}
-                  </button>
-                )}
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-md border border-[#E5E4DE] bg-white px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
+                  className="rounded p-1 text-muted hover:text-ink"
+                  aria-label="Close"
                 >
-                  {pick(lang, "取消", "Cancel")}
-                </button>
-                <button
-                  type="submit"
-                  className="rounded-md bg-[#527C78] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#365E59]"
-                >
-                  {pick(lang, "保存配置", "Save")}
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <form onSubmit={handleSave} className="space-y-4">
+                {/* 代理模式选择 */}
+                <div className="space-y-2">
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
+                    {pick(lang, "代理模式", "Proxy Mode")}
+                  </label>
+                  <div className="grid grid-cols-1 gap-2">
+                    <label
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5 text-sm transition-colors ${
+                        mode === "query"
+                          ? "border-[#527C78] bg-white"
+                          : "border-[#E5E4DE] bg-white/50 hover:bg-white"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="proxyMode"
+                        value="query"
+                        checked={mode === "query"}
+                        onChange={() => setMode("query")}
+                        className="mt-1 accent-[#527C78]"
+                      />
+                      <div>
+                        <div className="font-medium text-ink">
+                          {pick(lang, "Query 参数代理（如东北师大 eproxy）", "Query Param Proxy (e.g. eproxy)")}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] text-muted">
+                          https://eproxy.library.nenu.edu.cn
+                        </div>
+                      </div>
+                    </label>
+
+                    <label
+                      className={`flex cursor-pointer items-start gap-2.5 rounded-md border p-2.5 text-sm transition-colors ${
+                        mode === "prefix"
+                          ? "border-[#527C78] bg-white"
+                          : "border-[#E5E4DE] bg-white/50 hover:bg-white"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="proxyMode"
+                        value="prefix"
+                        checked={mode === "prefix"}
+                        onChange={() => setMode("prefix")}
+                        className="mt-1 accent-[#527C78]"
+                      />
+                      <div>
+                        <div className="font-medium text-ink">
+                          {pick(lang, "标准前缀代理（EZproxy 等）", "Prefix Proxy (EZproxy, etc.)")}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] text-muted">
+                          https://ezproxy.xxx.edu/login?url=
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                {/* 代理地址输入框 */}
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted">
+                    {mode === "query"
+                      ? pick(lang, "代理域名", "Proxy Origin")
+                      : pick(lang, "代理前缀 URL", "Proxy Prefix URL")}
+                  </label>
+                  <input
+                    type="url"
+                    value={baseUrl}
+                    onChange={(e) => setBaseUrl(e.target.value)}
+                    placeholder={
+                      mode === "query"
+                        ? "https://eproxy.library.nenu.edu.cn"
+                        : "https://ezproxy.xxx.edu/login?url="
+                    }
+                    className="w-full rounded-md border border-[#E5E4DE] bg-white px-3 py-2 font-mono text-xs text-ink outline-none focus:border-[#527C78]"
+                  />
+                </div>
+
+                <p className="text-xs leading-relaxed text-muted">
+                  {pick(
+                    lang,
+                    "配置仅保存在当前浏览器本地，配置后文献卡片将显示「机构全文 ↗」直达按钮。",
+                    "Saved locally in this browser only. Article cards will show a \"Full Text (Proxy) ↗\" button once configured."
+                  )}
+                </p>
+
+                <div className="flex items-center justify-end gap-2 border-t border-[#E5E4DE] pt-3">
+                  {isActive && (
+                    <button
+                      type="button"
+                      onClick={handleClear}
+                      className="mr-auto rounded-md border border-[#E5E4DE] bg-white px-3 py-1.5 text-xs font-medium text-[#92563F] hover:border-[#92563F]"
+                    >
+                      {pick(lang, "清除配置", "Clear")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md border border-[#E5E4DE] bg-white px-3 py-1.5 text-xs font-medium text-muted hover:text-ink"
+                  >
+                    {pick(lang, "取消", "Cancel")}
+                  </button>
+                  <button
+                    type="submit"
+                    className="rounded-md bg-[#527C78] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#365E59]"
+                  >
+                    {pick(lang, "保存配置", "Save")}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </>
   );
 }
