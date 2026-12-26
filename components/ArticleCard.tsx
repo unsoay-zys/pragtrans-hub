@@ -8,16 +8,29 @@ import { useI18n } from "@/lib/i18n";
 import { useAdmin } from "@/hooks/useAdmin";
 import { TierBadge } from "./Badges";
 import { fieldTheme } from "@/lib/theme";
+import { buildProxyUrl, useInstitutionalProxy } from "./InstitutionalAccess";
 
 export function ArticleCard({ article }: { article: Article }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { isAdmin } = useAdmin(); // 当前恒为 false；接入 Auth 后自动显示星标按钮
+  const { config: proxyConfig } = useInstitutionalProxy();
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const journal = article.journals;
   // 期刊名按学科强调色：语用学灰绿 / 翻译学陶土橙 / 交叉雾霾蓝
   const journalColor = fieldTheme(journal?.field).accent;
+
+  const targetUrl = article.doi
+    ? `https://doi.org/${article.doi}`
+    : article.url || "";
+  const proxyUrl = buildProxyUrl(targetUrl, proxyConfig);
+  const proxyLabel =
+    lang === "en"
+      ? "Full Text (Proxy) ↗"
+      : lang === "zh"
+      ? "机构全文 ↗"
+      : "机构全文 / Proxy ↗";
 
   const copyBibtex = async () => {
     try {
@@ -106,7 +119,7 @@ export function ArticleCard({ article }: { article: Article }) {
         </p>
       )}
 
-      {/* 操作区：克制的纯文字链接 DOI ↗ · BibTeX */}
+      {/* 操作区：克制的纯文字链接 DOI ↗ · 机构全文 ↗ · BibTeX */}
       <div className="flex flex-wrap items-center gap-2 text-sm font-semibold tracking-wide">
         {article.doi && (
           <a
@@ -117,6 +130,19 @@ export function ArticleCard({ article }: { article: Article }) {
           >
             DOI ↗
           </a>
+        )}
+        {proxyUrl && (
+          <>
+            {article.doi && <span className="text-hairline">·</span>}
+            <a
+              href={proxyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#92563F] transition-colors hover:text-[#7A4430] hover:underline"
+            >
+              {proxyLabel}
+            </a>
+          </>
         )}
         <span className="text-hairline">·</span>
         <button

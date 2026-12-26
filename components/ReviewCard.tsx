@@ -4,10 +4,23 @@ import { BookOpen, ExternalLink } from "lucide-react";
 import type { BookReview } from "@/lib/types";
 import { useI18n } from "@/lib/i18n";
 import { TierBadge } from "./Badges";
+import { buildProxyUrl, useInstitutionalProxy } from "./InstitutionalAccess";
 
 export function ReviewCard({ review }: { review: BookReview }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const { config: proxyConfig } = useInstitutionalProxy();
   const isLinguist = review.source === "linguist_list";
+
+  const targetUrl = review.doi
+    ? `https://doi.org/${review.doi}`
+    : review.url || "";
+  const proxyUrl = buildProxyUrl(targetUrl, proxyConfig);
+  const proxyLabel =
+    lang === "en"
+      ? "Full Text (Proxy)"
+      : lang === "zh"
+      ? "机构全文"
+      : "机构全文 / Proxy";
 
   return (
     <article className="rounded-lg border border-hairline bg-surface p-5">
@@ -83,6 +96,17 @@ export function ReviewCard({ review }: { review: BookReview }) {
           >
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             {review.doi ? "DOI" : "Link"}
+          </a>
+        )}
+        {proxyUrl && (
+          <a
+            href={proxyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 rounded-md border border-[#C47C60]/50 bg-[#F5EAE4]/50 px-3 py-1 text-[13px] font-semibold text-[#92563F] hover:border-[#92563F] hover:text-[#7A4430]"
+          >
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            {proxyLabel}
           </a>
         )}
       </div>

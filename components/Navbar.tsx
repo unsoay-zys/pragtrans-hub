@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n, type DictKey } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { InstitutionalAccessButton } from "./InstitutionalAccess";
 
 const LINKS: { href: string; key: DictKey }[] = [
   { href: "/", key: "nav.home" },
@@ -51,7 +52,10 @@ export function Navbar() {
           })}
         </nav>
 
-        <LanguageSwitcher />
+        <div className="flex shrink-0 items-center gap-2">
+          <InstitutionalAccessButton />
+          <LanguageSwitcher />
+        </div>
       </div>
     </header>
   );
