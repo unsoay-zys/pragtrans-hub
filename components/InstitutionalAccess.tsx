@@ -55,11 +55,16 @@ export function buildProxyUrl(
   }
 
   try {
-    // Sage 出版社：query 代理下改走 cnpereading 镜像，避免重定向丢失 DOI 路径
+    // 出版社直连规则（仅 query 模式），避免重定向丢失 DOI 路径：
+    // - Sage → cnpereading 镜像
+    // - John Benjamins → jbe-platform 直连路径
     let effectiveUrl = targetUrl;
     const sageDoi = targetUrl.match(/\b(10\.1177\/[^\s?#]+)/i);
+    const benjaminsDoi = targetUrl.match(/\b(10\.1075\/[^\s?#]+)/i);
     if (sageDoi) {
       effectiveUrl = `https://sage.cnpereading.com/doi/${sageDoi[1]}`;
+    } else if (benjaminsDoi) {
+      effectiveUrl = `https://www.jbe-platform.com/content/journals/${benjaminsDoi[1]}`;
     }
 
     const u = new URL(effectiveUrl);
