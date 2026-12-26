@@ -1,6 +1,6 @@
 import { getBookReviews } from "@/lib/data";
 import { PageHeader } from "@/components/PageHeader";
-import { ReviewList } from "@/components/ReviewList";
+import { BookReviewHub } from "@/components/BookReviewHub";
 
 export const revalidate = 300;
 
@@ -12,7 +12,7 @@ export default async function BookReviewsPage() {
         titleKey="nav.bookReviews"
         descKey="pages.reviewsDesc"
       />
-      <ReviewList reviews={reviews} />
+      <BookReviewHub reviews={reviews} />
     </div>
   );
 }

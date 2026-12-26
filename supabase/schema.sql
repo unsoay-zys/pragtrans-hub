@@ -68,11 +68,15 @@ create table if not exists public.book_reviews (
   doi                 text,
   url                 text,
   publication_date    date,
+  volume              text,                         -- OpenAlex biblio.volume（卷号）
+  issue               text,                         -- OpenAlex biblio.issue（期号）
+  is_cn_author        boolean not null default false, -- 作者单位含 CN/HK/MO 机构
   created_at          timestamptz not null default now()
 );
 
 create index if not exists idx_reviews_pubdate on public.book_reviews (publication_date desc);
 create index if not exists idx_reviews_source  on public.book_reviews (source);
+create index if not exists idx_reviews_cn      on public.book_reviews (is_cn_author);
 
 -- ----------------------------------------------------------------------------
 -- 4. updated_at 触发器

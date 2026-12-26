@@ -85,15 +85,15 @@ export async function getCrossover(): Promise<Article[]> {
   return (data ?? []) as unknown as Article[];
 }
 
-/** 书评广场：期刊书评 + LINGUIST List 书评 */
+/** 书评广场：期刊书评 + LINGUIST List 书评（含投稿雷达所需卷期与机构元数据） */
 export async function getBookReviews(): Promise<BookReview[]> {
   const { data } = await supabase
     .from("book_reviews")
     .select(
-      "id, source, review_title, reviewed_book_title, reviewed_book_authors, reviewer, publication_date, url, doi, journals(name, tier)"
+      "id, source, review_title, reviewed_book_title, reviewed_book_authors, reviewer, publication_date, url, doi, volume, issue, is_cn_author, journals(name, tier, field)"
     )
     .order("publication_date", { ascending: false })
-    .limit(200);
+    .limit(1000);
   return (data ?? []) as unknown as BookReview[];
 }
 

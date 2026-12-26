@@ -49,5 +49,8 @@ export interface BookReview {
   publication_date: string | null;
   url: string | null;
   doi: string | null;
-  journals: Pick<JournalRef, "name" | "tier"> | null;
+  volume: string | null;
+  issue: string | null;
+  is_cn_author: boolean;
+  journals: JournalRef | null;
 }

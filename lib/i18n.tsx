@@ -70,6 +70,33 @@ const DICT = {
   "review.reviewer": { zh: "书评作者", en: "Reviewer" },
   "review.sourceJournal": { zh: "期刊书评", en: "Journal review" },
   "review.sourceLinguist": { zh: "LINGUIST List", en: "LINGUIST List" },
+  // 书评选刊与投稿雷达
+  "review.tabTranslation": { zh: "翻译学书评", en: "Translation" },
+  "review.tabPragmatics": { zh: "语用学书评", en: "Pragmatics" },
+  "review.tabAll": { zh: "全部", en: "All" },
+  "review.radarTitle": {
+    zh: "书评发表统计 · 投稿雷达",
+    en: "Book Review Publication Radar",
+  },
+  "review.colJournal": { zh: "期刊名称", en: "Journal" },
+  "review.colTier": { zh: "JCR 分区", en: "JCR Quartile" },
+  "review.colCount": { zh: "收录书评数", en: "Reviews" },
+  "review.colYearlyAvg": { zh: "年均篇数", en: "Per year" },
+  "review.colIssueAvg": { zh: "期均篇数", en: "Per issue" },
+  "review.colCn": { zh: "中国学者篇数 (占比)", en: "CN-affiliated (share)" },
+  "review.radarNote": {
+    zh: "注：中国学者占比基于 OpenAlex 机构元数据统计，部分短篇书评可能缺失机构信息，实际比例可能略高。",
+    en: "Note: CN-affiliated shares are based on OpenAlex institutional metadata; some short reviews lack affiliation data, so actual shares may be slightly higher.",
+  },
+  "review.allJournals": { zh: "全部期刊", en: "All journals" },
+  "review.cnOnly": { zh: "仅看中国学者", en: "CN authors only" },
+  "review.feedTitle": { zh: "书评文献流", en: "Review feed" },
+  "review.filteredBy": { zh: "当前筛选", en: "Filtered by" },
+  "review.clearJournal": { zh: "取消期刊筛选", en: "Clear journal filter" },
+  "review.rowHint": {
+    zh: "点击期刊行可筛选下方书评",
+    en: "Click a journal row to filter reviews below",
+  },
 
   // ── 期刊目录页 ────────────────────────
   "journals.colName": { zh: "期刊", en: "Journal" },
@@ -96,8 +123,8 @@ const DICT = {
     en: "Articles tagged with both Pragmatics and Translation — where the two fields meet.",
   },
   "pages.reviewsDesc": {
-    zh: "期刊书评与 LINGUIST List 书评，高亮被评专著。",
-    en: "Book reviews from journals and the LINGUIST List, with reviewed books highlighted.",
+    zh: "书评选刊与投稿雷达：按学科汇总各刊书评发表情况，高亮被评专著，并标注中国学者机构。",
+    en: "Book review venue & submission radar: journal-level review statistics by field, reviewed books highlighted, with CN-affiliated authorship flagged.",
   },
   "pages.journalsDesc": {
     zh: "本站收录的 25 本期刊。点击刊名可跳转至对应学科的筛选结果。",

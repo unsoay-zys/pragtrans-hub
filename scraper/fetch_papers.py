@@ -341,6 +341,30 @@ def parse_reviewed_book(title):
     return book[:500], authors[:300]
 
 
+# 中国学者机构判定：OpenAlex 机构 country_code（ISO 3166-1 alpha-2）
+CN_COUNTRY_CODES = {"CN", "HK", "MO"}
+
+
+def extract_review_meta(w):
+    """从 OpenAlex work 提取书评投稿雷达元数据：(volume, issue, is_cn_author)。
+
+    · volume / issue 取自 biblio 对象，空串归一化为 None；
+    · 遍历 authorship.institutions[].country_code，任意机构命中 CN/HK/MO 即
+      判定含中国学者（is_cn_author=True），否则 False。
+    """
+    biblio = w.get("biblio") or {}
+    volume = biblio.get("volume")
+    issue = biblio.get("issue")
+    volume = str(volume).strip() if volume is not None else ""
+    issue = str(issue).strip() if issue is not None else ""
+    is_cn_author = any(
+        (inst.get("country_code") or "").strip().upper() in CN_COUNTRY_CODES
+        for a in (w.get("authorships") or [])
+        for inst in (a.get("institutions") or [])
+    )
+    return (volume or None), (issue or None), is_cn_author
+
+
 # ----------------------------------------------------------------------------
 # 主流程
 # ----------------------------------------------------------------------------
@@ -434,6 +458,7 @@ def map_work(w, journal):
     # ── 分流：书评优先判定，且不受学科关键词池过滤影响 ──────────────────────
     if is_book_review(w, title):
         book, book_authors = parse_reviewed_book(title)
+        volume, issue, is_cn_author = extract_review_meta(w)
         review = {
             "unique_key": f"rev:{unique_key}",
             "source": "journal",
@@ -445,6 +470,9 @@ def map_work(w, journal):
             "doi": doi,
             "url": url,
             "publication_date": w.get("publication_date"),
+            "volume": volume,
+            "issue": issue,
+            "is_cn_author": is_cn_author,
         }
         return None, review
 
@@ -554,6 +582,9 @@ def fetch_linguist_reviews(date_from):
                 "doi": None,
                 "url": link or None,
                 "publication_date": pub_date,
+                "volume": None,       # LINGUIST List RSS 无 OpenAlex biblio 元数据
+                "issue": None,
+                "is_cn_author": False,
             }
         )
     print(f"[INFO] LINGUIST List 书评 {len(out)} 条")

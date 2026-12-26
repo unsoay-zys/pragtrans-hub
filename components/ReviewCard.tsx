@@ -66,6 +66,14 @@ export function ReviewCard({ review }: { review: BookReview }) {
             {t("review.reviewer")}: {review.reviewer}
           </span>
         )}
+        {review.is_cn_author && (
+          <span
+            className="inline-block rounded px-1.5 py-0.5 font-sans text-[11px] font-semibold leading-tight bg-[#E7EFEB] text-[#365E59] ring-1 ring-inset ring-[#C8DCD4]"
+            title="含中国学者机构（CN / HK / MO，基于 OpenAlex 机构元数据）"
+          >
+            CN
+          </span>
+        )}
         {review.url && (
           <a
             href={review.url}
