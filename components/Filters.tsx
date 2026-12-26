@@ -42,16 +42,16 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
   };
 
   const selectCls =
-    "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[14px] text-slate-900 focus:border-brand-light focus:outline-none focus:ring-1 focus:ring-brand-light";
+    "w-full rounded-md border border-hairline bg-surface px-3 py-2 text-[14px] text-ink focus:border-[#527C78] focus:outline-none focus:ring-1 focus:ring-[#527C78]";
 
   return (
-    <aside className="w-full shrink-0 rounded-lg border border-slate-200 bg-white p-5 shadow-sm lg:w-64">
-      <div className="mb-4 flex items-center gap-2 text-[15px] font-bold text-brand">
-        <Filter className="h-4 w-4" aria-hidden />
+    <aside className="w-full shrink-0 rounded-lg border border-hairline bg-surface p-5 lg:w-64">
+      <div className="mb-4 flex items-center gap-2 text-[15px] font-bold text-ink">
+        <Filter className="h-4 w-4 text-[#527C78]" aria-hidden />
         {t("filters.tier")} / {t("filters.time")} / {t("filters.journal")}
       </div>
 
-      <label className="mb-1.5 block text-[13px] font-semibold text-slate-600">
+      <label className="mb-1.5 block text-[13px] font-semibold text-muted">
         {t("filters.tier")}
       </label>
       <select
@@ -67,7 +67,7 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
         ))}
       </select>
 
-      <label className="mb-1.5 block text-[13px] font-semibold text-slate-600">
+      <label className="mb-1.5 block text-[13px] font-semibold text-muted">
         {t("filters.time")}
       </label>
       <select
@@ -82,7 +82,7 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
         ))}
       </select>
 
-      <label className="mb-1.5 block text-[13px] font-semibold text-slate-600">
+      <label className="mb-1.5 block text-[13px] font-semibold text-muted">
         {t("filters.journal")}
       </label>
       <select
@@ -98,7 +98,7 @@ export function Filters({ journals, basePath, resultCount }: FiltersProps) {
         ))}
       </select>
 
-      <div className="border-t border-slate-100 pt-3 text-[14px] font-semibold text-brand">
+      <div className="border-t border-hairline pt-3 text-[14px] font-semibold text-[#527C78]">
         {resultCount} {t("filters.resultCount")}
       </div>
     </aside>

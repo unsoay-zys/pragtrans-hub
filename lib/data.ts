@@ -106,14 +106,23 @@ const TIER_RANK: Record<string, number> = {
   "A&HCI": 5,
   ESCI: 6,
 };
+/** 学科归属顺序：语用学在前、翻译学在后、交叉最后 */
+const FIELD_RANK: Record<string, number> = {
+  pragmatics: 1,
+  translation: 2,
+  both: 3,
+};
 const byTier = (a: Journal, b: Journal) =>
   (TIER_RANK[a.tier] ?? 9) - (TIER_RANK[b.tier] ?? 9) ||
   a.name.localeCompare(b.name);
 
-/** 期刊目录（25 本） */
+/** 期刊目录（25 本）：先按学科分组，再按 JCR 分区从高到低，同分区按刊名字母序 */
 export async function getJournals(): Promise<Journal[]> {
   const { data } = await supabase.from("journals").select("*");
-  return ((data ?? []) as Journal[]).sort(byTier);
+  return ((data ?? []) as Journal[]).sort(
+    (a, b) =>
+      (FIELD_RANK[a.field] ?? 9) - (FIELD_RANK[b.field] ?? 9) || byTier(a, b)
+  );
 }
 
 /** 频道页筛选器候选：某学科（含 both）期刊清单 */

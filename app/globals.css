@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 :root {
-  --paper: #fafafa;
-  --ink: #111315;
-  --muted: #6b7280;
-  --hairline: #e5e7eb;
+  --paper: #f5f3ed;
+  --surface: #ffffff;
+  --ink: #25313a;
+  --muted: #66717b;
+  --hairline: #e5e4de;
   --ivory: #f8f8f6;
-  --charcoal: #0f1215;
 }
 
 html {
@@ -20,13 +20,13 @@ body {
   overflow-x: hidden;
 }
 
-/* 期刊名：斜体中等深蓝灰，清晰可读 */
+/* 期刊名：默认深墨灰斜体，组件内按学科强调色覆盖 */
 .journal-name {
-  @apply italic font-medium text-[#0369A1];
+  @apply italic font-medium text-ink;
 }
 
-/* 选中文本：低饱和炭灰 */
+/* 选中文本：低饱和灰绿 */
 ::selection {
-  background-color: #d9dde2;
+  background-color: #dfe9e5;
   color: var(--ink);
 }

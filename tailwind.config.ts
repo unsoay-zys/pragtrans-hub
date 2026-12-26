@@ -25,23 +25,24 @@ const config: Config = {
         mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       colors: {
-        // 建筑极简 × 典藏期刊：雪花白 / 深炭黑 / 辅助灰 / 极细分割线
-        paper: "#FAFAFA",
-        ink: "#111315",
-        muted: "#6B7280",
-        hairline: "#E5E7EB",
+        // 暖纸白 + 低饱和学科色：页面底 / 纯白表面 / 深墨灰 / 次要灰 / 细分割线
+        paper: "#F5F3ED",
+        surface: "#FFFFFF",
+        ink: "#25313A",
+        muted: "#66717B",
+        hairline: "#E5E4DE",
         ivory: "#F8F8F6",
-        charcoal: "#0F1215",
-        // 兼容二级页面既有 class 名，统一映射到炭黑灰阶
+        charcoal: "#25313A",
+        // 兼容二级页面既有 class 名，统一映射到墨灰与学科灰绿
         brand: {
-          DEFAULT: "#111315",
-          dark: "#0F1215",
-          light: "#374151",
+          DEFAULT: "#25313A",
+          dark: "#25313A",
+          light: "#527C78",
         },
         field: {
-          pragmatics: "#3F4A5A",
-          translation: "#4B5E5A",
-          both: "#4B4D63",
+          pragmatics: "#527C78",
+          translation: "#C47C60",
+          both: "#7189A2",
         },
       },
     },

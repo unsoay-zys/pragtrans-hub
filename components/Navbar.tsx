@@ -19,22 +19,19 @@ export function Navbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
-        <Link href="/" className="flex items-center gap-3">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-white/85 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl flex-nowrap items-center gap-x-4 px-4 py-2.5">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
           {/* 极简几何线框符号 [P/T] */}
-          <span className="font-mono text-sm font-medium tracking-tight text-ink">
+          <span className="font-mono text-[13px] font-medium tracking-tight text-ink">
             [P/T]
           </span>
-          <span className="text-[16px] font-semibold tracking-tight text-ink">
+          <span className="text-[15px] font-semibold tracking-tight text-ink whitespace-nowrap">
             PragTrans Hub
-          </span>
-          <span className="rounded-sm border border-hairline px-1.5 py-0.5 font-mono text-[10px] leading-none text-slate-500">
-            v1.0
           </span>
         </Link>
 
-        <nav className="flex flex-1 flex-wrap items-center gap-1">
+        <nav className="flex flex-1 flex-nowrap items-center justify-end gap-0.5">
           {LINKS.map((l) => {
             const active =
               l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
@@ -42,10 +39,10 @@ export function Navbar() {
               <Link
                 key={l.href}
                 href={l.href}
-                className={`px-3 py-1.5 text-[14px] font-medium tracking-wide transition-colors ${
+                className={`whitespace-nowrap px-2 py-1.5 text-[13.5px] font-medium tracking-wide transition-colors ${
                   active
                     ? "font-semibold text-ink"
-                    : "text-[#4B5563] hover:text-ink"
+                    : "text-muted hover:text-ink"
                 }`}
               >
                 {t(l.key)}

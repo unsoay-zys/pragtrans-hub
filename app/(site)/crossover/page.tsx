@@ -11,6 +11,7 @@ export default async function CrossoverPage() {
       <PageHeader
         titleKey="nav.crossover"
         descKey="pages.crossoverDesc"
+        accentField="both"
       />
       <ArticleList articles={articles} />
     </div>

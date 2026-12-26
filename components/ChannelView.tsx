@@ -36,7 +36,7 @@ export async function ChannelView({
 
   return (
     <div>
-      <PageHeader titleKey={titleKey} descKey={descKey} />
+      <PageHeader titleKey={titleKey} descKey={descKey} accentField={field} />
       <div className="flex flex-col gap-6 lg:flex-row">
         <Suspense fallback={null}>
           <Filters

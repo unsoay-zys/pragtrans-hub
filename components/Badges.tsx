@@ -1,4 +1,5 @@
 import type { Field, Tier } from "@/lib/types";
+import { FIELD_THEME } from "@/lib/theme";
 
 /** JCR 分区徽章：明亮清爽配色，清晰可读 */
 export function TierBadge({ tier }: { tier?: Tier }) {
@@ -27,16 +28,12 @@ export function TierBadge({ tier }: { tier?: Tier }) {
   );
 }
 
-/** 学科徽章：明亮清晰 */
+/** 学科徽章：全站统一低饱和学科色 */
 export function FieldBadge({ field, label }: { field: Field; label: string }) {
-  const styles: Record<Field, string> = {
-    pragmatics: "bg-[#E0F2FE] text-[#0369A1]",
-    translation: "bg-[#E0E7FF] text-[#4338CA]",
-    both: "bg-[#EDE9FE] text-[#6D28D9]",
-  };
+  const th = FIELD_THEME[field];
   return (
     <span
-      className={`inline-block rounded px-2 py-0.5 font-sans text-[11px] font-semibold leading-tight tracking-wide ${styles[field]}`}
+      className={`inline-block rounded px-2 py-0.5 font-sans text-[11px] font-semibold leading-tight tracking-wide ${th.soft} ${th.deep}`}
     >
       {label}
     </span>
