@@ -55,6 +55,12 @@ export function buildProxyUrl(
   }
 
   try {
+    // Taylor & Francis：query 模式绕过代理，直连官网全文页
+    const taylorFrancisDoi = targetUrl.match(/\b(10\.1080\/[^\s?#]+)/i);
+    if (taylorFrancisDoi) {
+      return `https://www.tandfonline.com/doi/full/${taylorFrancisDoi[1]}`;
+    }
+
     // 出版社直连规则（仅 query 模式），避免重定向丢失 DOI 路径：
     // - Sage → cnpereading 镜像
     // - John Benjamins → jbe-platform 直连路径
