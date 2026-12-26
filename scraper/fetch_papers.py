@@ -300,7 +300,9 @@ def openalex_works(source_id, date_from, date_to, limit_pages=0):
             "filter": (
                 f"primary_location.source.id:{source_id},"
                 f"from_publication_date:{date_from},"
-                f"to_publication_date:{date_to}"
+                f"to_publication_date:{date_to},"
+                "is_paratext:false,"
+                "type:article|review"
             ),
             "per-page": PAGE_SIZE,
             "cursor": cursor,
@@ -452,6 +454,24 @@ def map_work(w, journal):
         for a in (w.get("authorships") or [])
         if a.get("author", {}).get("display_name")
     ]
+
+    # ── 兜底过滤：期刊简介 / 卷期目录 / 封面版权页等 paratext 与期刊级元数据 ──
+    # API filter 已含 is_paratext:false 与 type:article|review，此处再兜底一层：
+    # 1) OpenAlex 标记为 paratext；2) 无作者（多为简介、勘误或卷期目录）；
+    # 3) 标题为刊名本身，或以「刊名.」/「刊名:」开头（期刊主页记录）。
+    journal_name_norm = (journal.get("name") or "").strip().lower()
+    title_norm = title.strip().lower()
+    if w.get("is_paratext"):
+        return None, None
+    if not authors:
+        return None, None
+    if journal_name_norm and (
+        title_norm == journal_name_norm
+        or title_norm.startswith(f"{journal_name_norm}.")
+        or title_norm.startswith(f"{journal_name_norm}:")
+    ):
+        return None, None
+
     loc = w.get("primary_location") or {}
     url = loc.get("landing_page_url") or (f"https://doi.org/{doi}" if doi else None)
 
