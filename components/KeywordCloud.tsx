@@ -40,10 +40,32 @@ const DEEP_HEX: Record<Field, string> = {
   both: "#49647D",
 };
 
-/** 英文通用停用词：既不作候选单词，也作为 n-gram 的截断边界 */
+/** 英文通用停用词 + 数字序数词 + 引用 / 出版物套话 + 摘要高频动词：既不作候选，也作为 n-gram 截断边界 */
 const STOPWORDS = new Set(
-  `a about above across after again against all almost along already also although always am among amongst an and another any anyone anything are around as at be became because become becomes been before being below beside besides between beyond both but by can cannot could did do does doing done down due during each either else enough etc even ever every everyone everything few for former from further get gets given had has have having he her here hers herself him himself his how however i if in indeed into is it its itself just keep kept last latter least less let like likely made make makes many may me might more moreover most mostly much must my myself near need neither never nevertheless next no nor not now of off often on once one only onto or other others otherwise our ours ourselves out over own per perhaps plus prior quite rather really regarding same see seem seems several shall she should since so some someone something sometimes still such than that the their theirs them themselves then there thereafter thereby therefore therein these they this those though through throughout thus to together too toward towards two under unless unlike until up upon us usually very via was way we well were what whatever when where whereas whereby whether which while who whoever whole whom whose why will with within without would yet you your yours yourself don't doesn't didn't isn't aren't wasn't weren't can't couldn't won't wouldn't shouldn't it's that's there's here's we're they're i'm you're he's she's let's`
+  `
+  a about above across after again against all almost along already also although always am among amongst an and another any
+  anyone anything are around as at be became because become becomes been before being below beside besides between beyond
+  both but by can cannot could did do does doing done down due during each either else enough etc even ever every everyone
+  everything few for former from further get gets given had has have having he her here hers herself him himself his how
+  however i if in indeed into is it its itself just keep kept last latter least less let like likely made make makes many
+  may me might more moreover most mostly much must my myself near need neither never nevertheless next no nor not now of off
+  often on once one only onto or other others otherwise our ours ourselves out over own per perhaps plus prior quite rather
+  really regarding same see seem seems several shall she should since so some someone something sometimes still such than
+  that the their theirs them themselves then there thereafter thereby therefore therein these they this those though through
+  throughout thus to together too toward towards two under unless unlike until up upon us usually very via was way we well
+  were what whatever when where whereas whereby whether which while who whoever whole whom whose why will with within without
+  would yet you your yours yourself don't doesn't didn't isn't aren't wasn't weren't can't couldn't won't wouldn't shouldn't
+  it's that's there's here's we're they're i'm you're he's she's let's
+  one two three four five six seven eight nine ten first second third several many various different multiple other another
+  both each more most some such
+  et al etal special issue review book volume chapter section author authors findings demonstrate demonstrates show shows
+  reveal reveals examine examines explore explores investigate investigates suggest suggests highlight highlights focus
+  focuses discuss discusses present presents provide provides draw drawing argue argues propose proposes contribute
+  contributes implications framework context contexts process processes practice practices level levels way ways form forms
+  type types part parts term terms use uses used using
+  `
     .split(/\s+/)
+    .filter(Boolean)
 );
 
 /** 学术 / 学科泛词：不作独立单词候选；n-gram 中至少需含一个非泛词，避免泛词组合霸屏 */
@@ -51,7 +73,7 @@ const GENERIC_WORDS = new Set(
   `translation translations translating translated translate translates translator translators interpreting interpreter interpreters
    pragmatics pragmatic
    study studies studied paper papers research researcher researchers analysis analyses article articles
-   based using use used uses useful approach approaches language languages text texts data results result findings finding
+   based useful approach approaches data results result finding
    new case cases perspective perspectives role roles
    method methods methodology methodologies framework frameworks model models theory theories
    literature review reviews book books journal journals chapter chapters volume issue author authors
@@ -60,7 +82,7 @@ const GENERIC_WORDS = new Set(
    participant participants
    strategy strategies qualitative quantitative thematic empirical theoretical conceptual comparative descriptive exploratory systematic diverse linguistic critical
    important significant significantly different difference differences similar particular particularly specific specifically
-   general generally main major key high higher low lower large small good better best first second third
+   general generally main major key high higher low lower large small good better best
    present presents presented provide provides provided show shows showed shown suggest suggests suggested
    propose proposed proposes examine examines examined explore explores explored investigate investigates investigated
    consider considered discuss discussed describe described report reported compare compared identify identified
@@ -68,15 +90,38 @@ const GENERIC_WORDS = new Set(
    focus focuses focused offer offers involve involves include includes including included require requires required
    allow allows lead leads remain remains exist exists occur occurs`
     .split(/\s+/)
+    .filter(Boolean)
 );
 
-/** 仅作独立单词时过滤：过于宽泛的语言名 / 形容词（仍允许参与如 "english translation" 等短语） */
+/** 仅作独立单词时过滤：过宽的泛词（仍允许作为 2–3 词专业短语的一部分，如 critical discourse analysis） */
 const WEAK_UNIGRAMS = new Set([
   ...Array.from(GENERIC_WORDS),
-  ...`english chinese french german spanish russian japanese arabic korean social cultural linguistic literary political media cognitive pattern patterns`.split(
-    /\s+/
-  ),
+  ...`
+  discourse discourses interaction interactions communication communications speech speeches
+  language languages corpus corpora text texts chinese english social political cultural historical critical
+  french german spanish russian japanese arabic korean linguistic literary media cognitive pattern patterns
+  `
+    .split(/\s+/)
+    .filter(Boolean),
 ]);
+
+/** 黑名单短语：命中即丢弃 */
+const BLACKLIST_PHRASES = new Set([
+  "et al",
+  "special issue",
+  "case study",
+  "case studies",
+  "findings demonstrate",
+  "results show",
+  "previous research",
+  "present study",
+  "current study",
+  "future research",
+  "future studies",
+]);
+
+/** 允许保留的 2 字符缩写（白名单放行，不受「纯字母长度 ≥ 3」限制） */
+const SHORT_WHITELIST = new Set(["ai", "l2", "mt", "ca", "da"]);
 
 function normalizeToken(raw: string): string {
   return raw.replace(/'s$/, "").replace(/^['-]+|['-]+$/g, "");
@@ -89,7 +134,8 @@ function splitChunks(text: string): string[][] {
     .toLowerCase()
     .replace(/[’‘]/g, "'")
     .replace(/\(([a-z]+)\)(?=[a-z])/g, "$1");
-  const rawTokens = normalized.split(/[^a-z'-]+/);
+  // 保留数字用于识别纯数字 / 白名单缩写（l2 等），随后统一清洗
+  const rawTokens = normalized.split(/[^a-z0-9'-]+/);
   const chunks: string[][] = [];
   let current: string[] = [];
   const flush = () => {
@@ -100,7 +146,11 @@ function splitChunks(text: string): string[][] {
   };
   for (const raw of rawTokens) {
     const token = normalizeToken(raw);
-    if (token.length < 2 || STOPWORDS.has(token)) {
+    // 清洗规则：放行白名单缩写；其余须为非数字、长度 ≥ 3（短词与纯数字一律丢弃）
+    const allowed =
+      SHORT_WHITELIST.has(token) ||
+      (token.length >= 3 && !/\d/.test(token));
+    if (!allowed || STOPWORDS.has(token)) {
       flush();
       continue;
     }
@@ -118,9 +168,10 @@ function addTextContributions(
   docs: Map<string, Set<string>>
 ) {
   const bump = (tokens: string[]) => {
+    const phrase = tokens.join(" ");
+    if (BLACKLIST_PHRASES.has(phrase)) return;
     // 至少包含一个非泛词实义词，过滤 "translation studies" 这类全泛词组合
     if (!tokens.some((tk) => !GENERIC_WORDS.has(tk))) return;
-    const phrase = tokens.join(" ");
     weights.set(phrase, (weights.get(phrase) ?? 0) + weight);
     let set = docs.get(phrase);
     if (!set) {
@@ -131,9 +182,10 @@ function addTextContributions(
   };
 
   for (const chunk of splitChunks(text)) {
-    // 辅助单词：非泛词且长度 ≥ 3
+    // 辅助单词：非泛词；白名单缩写放行，其余长度 ≥ 3
     for (const token of chunk) {
-      if (token.length >= 3 && !WEAK_UNIGRAMS.has(token)) {
+      const shortOk = SHORT_WHITELIST.has(token) || token.length >= 3;
+      if (shortOk && !WEAK_UNIGRAMS.has(token)) {
         bump([token]);
       }
     }
@@ -153,6 +205,33 @@ function cutoffDate(range: TrendRange): string | null {
   return new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
 }
 
+interface RankedTerm {
+  phrase: string;
+  weight: number;
+  n: number;
+  score: number;
+  count: number;
+}
+
+/** 判断 short 是否为 long 的连续子短语 */
+function isSubPhrase(shortTokens: string[], longTokens: string[]): boolean {
+  if (shortTokens.length >= longTokens.length) return false;
+  for (let i = 0; i <= longTokens.length - shortTokens.length; i++) {
+    let match = true;
+    for (let j = 0; j < shortTokens.length; j++) {
+      if (longTokens[i + j] !== shortTokens[j]) {
+        match = false;
+        break;
+      }
+    }
+    if (match) return true;
+  }
+  return false;
+}
+
+/** 子短语独立出现篇数低于该阈值时，被更长的已入选短语折叠 */
+const MIN_INDEPENDENT_COUNT = 3;
+
 /** 前端统计：加权词频 + 文献篇数，短语优先、单词补充，取前 24 个 */
 function computeKeywords(articles: Article[], range: TrendRange): KeywordTerm[] {
   const cutoff = cutoffDate(range);
@@ -171,7 +250,7 @@ function computeKeywords(articles: Article[], range: TrendRange): KeywordTerm[] 
     }
   }
 
-  const ranked = Array.from(weights.entries())
+  const ranked: RankedTerm[] = Array.from(weights.entries())
     .map(([phrase, weight]) => {
       const n = phrase.split(" ").length;
       return {
@@ -193,29 +272,44 @@ function computeKeywords(articles: Article[], range: TrendRange): KeywordTerm[] 
   const phrases = pool.filter((x) => x.n >= 2);
   const unigrams = pool.filter((x) => x.n === 1);
 
-  // 短语优先占位，单词仅作辅助补充（最多 6 个）
-  const picked = [
+  // 短语优先占位，单词仅作辅助补充（最多 6 个）；长短语与单词超出部分用于折叠后回补
+  const candidates: RankedTerm[] = [
     ...phrases.slice(0, PHRASE_SLOTS),
     ...unigrams.slice(0, UNIGRAM_SLOTS),
+    ...phrases.slice(PHRASE_SLOTS),
+    ...unigrams.slice(UNIGRAM_SLOTS),
   ];
-  if (picked.length < MAX_TERMS) {
-    const seen = new Set(picked.map((x) => x.phrase));
-    const overflow = [...phrases.slice(PHRASE_SLOTS), ...unigrams.slice(UNIGRAM_SLOTS)];
-    for (const item of overflow) {
-      if (picked.length >= MAX_TERMS) break;
-      if (!seen.has(item.phrase)) {
-        picked.push(item);
-        seen.add(item.phrase);
+
+  // 子短语去重：长短语入选后，若短短语扣除被长短语覆盖的篇数后独立篇数不足 3，则折叠掉较短者
+  const selected: RankedTerm[] = [];
+  for (const cand of candidates) {
+    if (selected.length >= MAX_TERMS) break;
+    const candTokens = cand.phrase.split(" ");
+    const suppressedByLonger = selected.some(
+      (kept) =>
+        kept.n > cand.n &&
+        isSubPhrase(candTokens, kept.phrase.split(" ")) &&
+        cand.count - kept.count < MIN_INDEPENDENT_COUNT
+    );
+    if (suppressedByLonger) continue;
+    // 本候选更长时，折叠已被它覆盖且独立篇数不足的已入选短短语
+    for (let i = selected.length - 1; i >= 0; i--) {
+      const short = selected[i];
+      if (
+        short.n < cand.n &&
+        isSubPhrase(short.phrase.split(" "), candTokens) &&
+        short.count - cand.count < MIN_INDEPENDENT_COUNT
+      ) {
+        selected.splice(i, 1);
       }
     }
+    selected.push(cand);
   }
 
-  const finalTerms = picked
-    .slice(0, MAX_TERMS)
-    .sort(
-      (x, y) =>
-        y.score - x.score || y.count - x.count || x.phrase.localeCompare(y.phrase)
-    );
+  const finalTerms = selected.sort(
+    (x, y) =>
+      y.score - x.score || y.count - x.count || x.phrase.localeCompare(y.phrase)
+  );
   if (finalTerms.length === 0) return [];
 
   const maxScore = finalTerms[0].score;
@@ -268,6 +362,13 @@ export function KeywordCloud({
   const deepHex = DEEP_HEX[field];
   const terms = useMemo(() => computeKeywords(articles, range), [articles, range]);
 
+  const handleRangeChange = (next: TrendRange) => {
+    if (next === range) return;
+    setRange(next);
+    // 切换时间范围时清空已选热词筛选（父级对同一词组再次选择即为取消）
+    if (activePhrase) onSelect(activePhrase);
+  };
+
   return (
     <section className="mb-4 rounded-lg border border-hairline bg-surface">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2.5 pt-3.5">
@@ -295,7 +396,7 @@ export function KeywordCloud({
                 <button
                   key={opt.value}
                   type="button"
-                  onClick={() => setRange(opt.value)}
+                  onClick={() => handleRangeChange(opt.value)}
                   aria-pressed={active}
                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
                     active
