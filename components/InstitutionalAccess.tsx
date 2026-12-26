@@ -55,7 +55,14 @@ export function buildProxyUrl(
   }
 
   try {
-    const u = new URL(targetUrl);
+    // Sage 出版社：query 代理下改走 cnpereading 镜像，避免重定向丢失 DOI 路径
+    let effectiveUrl = targetUrl;
+    const sageDoi = targetUrl.match(/\b(10\.1177\/[^\s?#]+)/i);
+    if (sageDoi) {
+      effectiveUrl = `https://sage.cnpereading.com/doi/${sageDoi[1]}`;
+    }
+
+    const u = new URL(effectiveUrl);
     const proxyOrigin = base.replace(/\/+$/, "");
     const proto = u.protocol.replace(":", "") || "https";
     const sep = u.search ? "&" : "?";
