@@ -503,6 +503,16 @@ def map_work(w, journal):
     if matched_trans:
         fields.add("translation")
 
+    oa = w.get("open_access") or {}
+    is_oa = bool(oa.get("is_oa"))
+    best_oa = w.get("best_oa_location") or {}
+    oa_url = (
+        best_oa.get("pdf_url")
+        or oa.get("oa_url")
+        or best_oa.get("landing_page_url")
+        or None
+    )
+
     row = {
         "doi": doi,
         "unique_key": unique_key,
@@ -516,7 +526,9 @@ def map_work(w, journal):
         "source_type": "openalex",
         "url": url,
         "cited_by_count": w.get("cited_by_count") or 0,
-    }
+        "is_oa": is_oa,
+        "oa_url": oa_url,
+     }
     return row, None
 
 

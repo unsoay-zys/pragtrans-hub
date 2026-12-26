@@ -4,12 +4,34 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Landmark, X } from "lucide-react";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { supabase } from "@/lib/supabase";
 
 export type ProxyMode = "query" | "prefix";
 
 export interface ProxyConfig {
   mode: ProxyMode;
   baseUrl: string;
+  /** 本校已购期刊 id 清单；undefined = 未配置清单（默认全部显示代理按钮） */
+  subscribedJournalIds?: string[];
+}
+
+export type SubscriptionStatus = "subscribed" | "unsubscribed" | "unset";
+
+/** 三态订阅判断：未配置清单 → "unset"（不限）；已配置 → 在清单内 / 不在清单内 */
+export function getSubscriptionStatus(
+  journalId: string | null | undefined,
+  config: ProxyConfig | null | undefined
+): SubscriptionStatus {
+  const list = config?.subscribedJournalIds;
+  if (!Array.isArray(list)) return "unset";
+  return journalId && list.includes(journalId) ? "subscribed" : "unsubscribed";
+}
+
+interface JournalOption {
+  id: string;
+  name: string;
+  publisher: string | null;
+  tier: string;
 }
 
 const STORAGE_KEY = "pragtrans_institutional_proxy";
@@ -55,7 +77,10 @@ export function useInstitutionalProxy() {
           return;
         }
         const parsed = JSON.parse(raw) as ProxyConfig;
-        if (parsed?.baseUrl?.trim()) {
+        if (
+          parsed?.baseUrl?.trim() ||
+          Array.isArray(parsed?.subscribedJournalIds)
+        ) {
           setConfig(parsed);
         } else {
           setConfig(null);
@@ -79,7 +104,10 @@ export function useInstitutionalProxy() {
       mode: next.mode,
       baseUrl: next.baseUrl.trim(),
     };
-    if (!cleaned.baseUrl) {
+    if (Array.isArray(next.subscribedJournalIds)) {
+      cleaned.subscribedJournalIds = Array.from(new Set(next.subscribedJournalIds));
+    }
+    if (!cleaned.baseUrl && !cleaned.subscribedJournalIds) {
       clearConfig();
       return;
     }
@@ -103,26 +131,76 @@ export function InstitutionalAccessButton() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<ProxyMode>("query");
   const [baseUrl, setBaseUrl] = useState("");
+  const [journals, setJournals] = useState<JournalOption[]>([]);
+  const [journalsLoading, setJournalsLoading] = useState(false);
+  const [selectedJournals, setSelectedJournals] = useState<string[] | undefined>(
+    undefined
+  );
+
+  // 弹窗打开时拉取期刊清单（id, name, publisher, tier，按刊名升序）
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    (async () => {
+      setJournalsLoading(true);
+      const { data } = await supabase
+        .from("journals")
+        .select("id, name, publisher, tier")
+        .order("name", { ascending: true });
+      if (cancelled) return;
+      setJournals((data ?? []) as JournalOption[]);
+      setJournalsLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
 
   const handleOpen = () => {
     setMode(config?.mode ?? "query");
     setBaseUrl(config?.baseUrl ?? "");
+    setSelectedJournals(
+      Array.isArray(config?.subscribedJournalIds)
+        ? [...config.subscribedJournalIds]
+        : undefined
+    );
     setOpen(true);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    saveConfig({ mode, baseUrl });
+    saveConfig({
+      mode,
+      baseUrl,
+      subscribedJournalIds: selectedJournals,
+    });
     setOpen(false);
   };
 
   const handleClear = () => {
     clearConfig();
     setBaseUrl("");
+    setSelectedJournals(undefined);
     setOpen(false);
   };
 
-  const isActive = Boolean(config?.baseUrl);
+  const toggleJournal = (id: string) => {
+    setSelectedJournals((prev) => {
+      if (!Array.isArray(prev)) return [id];
+      return prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+    });
+  };
+
+  const selectAllJournals = () => {
+    setSelectedJournals(journals.map((j) => j.id));
+  };
+
+  const clearJournalSelection = () => {
+    setSelectedJournals([]);
+  };
+
+  const isActive =
+    Boolean(config?.baseUrl) || Array.isArray(config?.subscribedJournalIds);
 
   return (
     <>
@@ -249,6 +327,98 @@ export function InstitutionalAccessButton() {
                     }
                     className="w-full rounded-md border border-[#E5E4DE] bg-white px-3 py-2 font-mono text-xs text-ink outline-none focus:border-[#527C78]"
                   />
+                </div>
+
+                {/* 本校已购期刊（可选） */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-muted">
+                      {pick(lang, "本校已购期刊（可选）", "Subscribed Journals (Optional)")}
+                    </label>
+                    <div className="flex items-center gap-1 text-[11px] font-medium">
+                      <button
+                        type="button"
+                        onClick={selectAllJournals}
+                        disabled={journals.length === 0}
+                        className="rounded border border-[#E5E4DE] bg-white px-1.5 py-0.5 text-muted transition-colors hover:border-[#527C78] hover:text-[#365E59] disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        {pick(lang, "全选", "Select all")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={clearJournalSelection}
+                        className="rounded border border-[#E5E4DE] bg-white px-1.5 py-0.5 text-muted transition-colors hover:border-[#92563F] hover:text-[#92563F]"
+                      >
+                        {pick(lang, "清空", "Clear")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedJournals(undefined)}
+                        className={`rounded border px-1.5 py-0.5 transition-colors ${
+                          selectedJournals === undefined
+                            ? "border-[#527C78] bg-[#E7EFEB] text-[#365E59]"
+                            : "border-[#E5E4DE] bg-white text-muted hover:border-[#527C78] hover:text-[#365E59]"
+                        }`}
+                      >
+                        {pick(lang, "不限", "Unlimited")}
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-muted">
+                    {pick(
+                      lang,
+                      "勾选本校已购期刊后，未勾选期刊的文献卡片将标注「未订阅」并隐藏机构全文按钮；选「不限」则全部期刊都显示代理按钮。",
+                      "Tick the journals your library subscribes to. Articles from unticked journals will be marked \"No Access\" and hide the proxy button. Choose \"Unlimited\" to show the proxy button for all journals."
+                    )}
+                  </p>
+                  <div className="max-h-44 overflow-y-auto rounded-md border border-[#E5E4DE] bg-white">
+                    {journalsLoading ? (
+                      <div className="px-2.5 py-3 text-xs text-muted">
+                        {pick(lang, "加载期刊清单中…", "Loading journals…")}
+                      </div>
+                    ) : journals.length === 0 ? (
+                      <div className="px-2.5 py-3 text-xs text-muted">
+                        {pick(lang, "暂无期刊数据", "No journals available")}
+                      </div>
+                    ) : (
+                      journals.map((j) => {
+                        const checked = selectedJournals?.includes(j.id) ?? false;
+                        return (
+                          <label
+                            key={j.id}
+                            className="flex cursor-pointer items-center gap-2 border-b border-[#F0EFEA] px-2.5 py-1.5 text-xs last:border-b-0 hover:bg-[#F5F3ED]"
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleJournal(j.id)}
+                              className="h-3.5 w-3.5 shrink-0 accent-[#527C78]"
+                            />
+                            <span className={`min-w-0 flex-1 truncate ${checked ? "font-semibold text-[#365E59]" : "text-ink"}`}>
+                              {j.name}
+                            </span>
+                            {j.publisher && (
+                              <span className="hidden shrink-0 truncate text-[10px] text-muted sm:inline sm:max-w-[90px]">
+                                {j.publisher}
+                              </span>
+                            )}
+                            <span className="shrink-0 rounded bg-[#F5F3ED] px-1 py-0.5 font-mono text-[10px] text-muted">
+                              {j.tier}
+                            </span>
+                          </label>
+                        );
+                      })
+                    )}
+                  </div>
+                  <div className="text-[11px] text-muted">
+                    {selectedJournals === undefined
+                      ? pick(lang, "当前：不限（全部期刊均显示代理按钮）", "Current: Unlimited (proxy button shown for all journals)")
+                      : pick(
+                          lang,
+                          `当前：已选 ${selectedJournals.length} / ${journals.length} 本`,
+                          `Current: ${selectedJournals.length} of ${journals.length} selected`
+                        )}
+                  </div>
                 </div>
 
                 <p className="text-xs leading-relaxed text-muted">

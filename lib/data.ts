@@ -2,7 +2,7 @@ import { supabase } from "./supabase";
 import type { Article, BookReview, Field, Journal } from "./types";
 
 const ARTICLE_SELECT =
-  "id, doi, unique_key, title, abstract, authors, journal_id, publication_date, fields, is_featured, url, cited_by_count, journals(name, tier, field)";
+  "id, doi, unique_key, title, abstract, authors, journal_id, publication_date, fields, is_featured, url, cited_by_count, is_oa, oa_url, journals(name, tier, field)";
 
 export type TimeRange = "7d" | "30d" | "90d" | "ytd" | "all";
 
@@ -59,7 +59,7 @@ export async function getArticles(f: ArticleFilter): Promise<Article[]> {
   let query = supabase
     .from("articles")
     .select(
-      "id, doi, unique_key, title, abstract, authors, journal_id, publication_date, fields, is_featured, url, cited_by_count, journals!inner(name, tier, field)"
+      "id, doi, unique_key, title, abstract, authors, journal_id, publication_date, fields, is_featured, url, cited_by_count, is_oa, oa_url, journals!inner(name, tier, field)"
     )
     .contains("fields", [f.field])
     .order("publication_date", { ascending: false })

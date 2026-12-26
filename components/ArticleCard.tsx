@@ -8,7 +8,11 @@ import { useI18n } from "@/lib/i18n";
 import { useAdmin } from "@/hooks/useAdmin";
 import { TierBadge } from "./Badges";
 import { fieldTheme } from "@/lib/theme";
-import { buildProxyUrl, useInstitutionalProxy } from "./InstitutionalAccess";
+import {
+  buildProxyUrl,
+  getSubscriptionStatus,
+  useInstitutionalProxy,
+} from "./InstitutionalAccess";
 
 export function ArticleCard({ article }: { article: Article }) {
   const { t, lang } = useI18n();
@@ -32,6 +36,60 @@ export function ArticleCard({ article }: { article: Article }) {
       ? "机构全文 ↗"
       : "机构全文 / Proxy ↗";
 
+  // 获取状态三态：OA 免费 / 机构已购 / 未订阅
+  const isOA = Boolean(article.is_oa);
+  const oaUrl = article.oa_url || targetUrl;
+  const subStatus = getSubscriptionStatus(article.journal_id, proxyConfig);
+  const accessTag: { label: string; className: string; title: string } | null =
+    isOA
+      ? {
+          label:
+            lang === "en"
+              ? "Open Access"
+              : lang === "zh"
+              ? "OA 免费"
+              : "OA 免费 / Open Access",
+          className:
+            "bg-[#DCFCE7] text-[#15803D] ring-1 ring-inset ring-[#BBF7D0]",
+          title: "Open Access · 开放获取，全文免费阅读",
+        }
+      : subStatus === "subscribed"
+      ? {
+          label:
+            lang === "en"
+              ? "Subscribed"
+              : lang === "zh"
+              ? "机构已购"
+              : "机构已购 / Subscribed",
+          className:
+            "bg-[#F6EAE4] text-[#92563F] ring-1 ring-inset ring-[#E3C7BA]",
+          title: "机构已购 · 本校图书馆已订阅该刊",
+        }
+      : subStatus === "unsubscribed"
+      ? {
+          label:
+            lang === "en"
+              ? "No Access"
+              : lang === "zh"
+              ? "未订阅"
+              : "未订阅 / No Access",
+          className:
+            "bg-[#EEF0F1] text-[#64707A] ring-1 ring-inset ring-[#D5DADE]",
+          title: "未订阅 · 本校未订阅该刊",
+        }
+      : null;
+
+  // 底部操作区智能分流：OA 优先免费直连；非 OA 按订阅状态决定是否显示代理按钮
+  const showFreeFullText = isOA && Boolean(oaUrl);
+  const showProxy =
+    !isOA && Boolean(proxyUrl) && subStatus !== "unsubscribed";
+  const freeLabel =
+    lang === "en"
+      ? "Free Full Text ↗"
+      : lang === "zh"
+      ? "免费全文 ↗"
+      : "免费全文 / Free Full Text ↗";
+
   const copyBibtex = async () => {
     try {
       await navigator.clipboard.writeText(toBibtex(article));
@@ -52,6 +110,14 @@ export function ArticleCard({ article }: { article: Article }) {
           </span>
         )}
         {journal?.tier && <TierBadge tier={journal.tier} />}
+        {accessTag && (
+          <span
+            className={`inline-block rounded px-2 py-0.5 font-sans text-[11px] font-semibold leading-tight tracking-wide ${accessTag.className}`}
+            title={accessTag.title}
+          >
+            {accessTag.label}
+          </span>
+        )}
         {article.is_featured && (
           <span className="inline-flex items-center gap-1 text-[12px] font-semibold tracking-wide text-[#92563F]">
             <Star className="h-3.5 w-3.5 fill-[#92563F] text-[#92563F]" aria-hidden />
@@ -121,6 +187,17 @@ export function ArticleCard({ article }: { article: Article }) {
 
       {/* 操作区：克制的纯文字链接 DOI ↗ · 机构全文 ↗ · BibTeX */}
       <div className="flex flex-wrap items-center gap-2 text-sm font-semibold tracking-wide">
+        {showFreeFullText && (
+          <a
+            href={oaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#15803D] transition-colors hover:text-[#166534] hover:underline"
+          >
+            {freeLabel}
+          </a>
+        )}
+        {showFreeFullText && article.doi && <span className="text-hairline">·</span>}
         {article.doi && (
           <a
             href={`https://doi.org/${article.doi}`}
@@ -131,11 +208,11 @@ export function ArticleCard({ article }: { article: Article }) {
             DOI ↗
           </a>
         )}
-        {proxyUrl && (
+        {showProxy && (
           <>
             {article.doi && <span className="text-hairline">·</span>}
             <a
-              href={proxyUrl}
+              href={proxyUrl!}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#92563F] transition-colors hover:text-[#7A4430] hover:underline"

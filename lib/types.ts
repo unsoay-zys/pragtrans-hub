@@ -36,6 +36,8 @@ export interface Article {
   is_featured: boolean;
   url: string | null;
   cited_by_count: number;
+  is_oa?: boolean | null;
+  oa_url?: string | null;
   journals: JournalRef | null;
 }
 
